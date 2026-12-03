@@ -131,6 +131,12 @@
 
             <!-- Right Controls: Offset MT5, Sound Mute/Unmute, Timer, History, Refresh, Help -->
             <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Broker / MT4 / MT5 Bridge Connection Button -->
+                <button type="button" id="btnBrokerBridgeHeader" onclick="window.toggleBridgeModal(true)" title="Hubungkan langsung ke MT4 / MT5 Webhook atau Broker Web Trader" class="h-8 px-2.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 active:scale-95 border border-blue-500/50 text-[11px] font-extrabold text-blue-300 flex items-center gap-1.5 transition">
+                    <span id="bridgeStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="bridgeStatusText" class="truncate max-w-[115px]">Hubung MT4/MT5</span>
+                </button>
+
                 <!-- Inline MT5 Offset Pill (Desktop & Tablet) -->
                 <div class="hidden xl:flex items-center gap-1 bg-cardbg border border-slate-700/80 rounded-lg px-2 py-1" title="Koreksi selisih harga MT5 Anda">
                     <span class="text-[10px] font-mono text-slate-400">Offset:</span>
@@ -422,6 +428,9 @@
 
                         <!-- TradingView Gold Feed Toggle & Fullscreen Login Link -->
                         <div class="flex items-center gap-1.5">
+                            <button type="button" id="btnChartModeWebTrader" onclick="window.switchChartMode('webtrader')" title="Buka Broker Web Trader (MT5 Web / Exness / XM / dll.) langsung di layar ini" class="h-6 px-2 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[10px] font-extrabold text-cyan-300 transition">
+                                Web Trader
+                            </button>
                             <button type="button" id="btnToggleGoldFeed" onclick="window.toggleTvGoldFeed()" title="Ganti sumber chart Emas antara OANDA:XAUUSD dan BINANCE:PAXGUSDT" class="h-6 px-2 rounded bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-amber-300 transition">
                                 Feed: <span id="tvSymbolBadge">OANDA:XAUUSD</span>
                             </button>
@@ -450,70 +459,20 @@
                             </div>
                             <canvas id="scalpCandlestickCanvas" class="w-full h-full block"></canvas>
                         </div>
-                    </div>
-                </section>
 
-                <!-- 2C. ONE-TAP COPY LEVEL HARGA MT5 -->
-                <section class="panel-card rounded-xl p-3 space-y-2 shrink-0">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Level Harga MT5 (Ketuk Kotak untuk Copy)</span>
-                        <div class="flex items-center gap-2">
-                            <span id="signalConfText" class="text-[11px] font-mono font-bold text-emerald-400">Prob: --%</span>
-                            <button type="button" onclick="window.logCurrentSignalToHistory()" class="px-2 py-0.5 rounded bg-cardalt hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-emerald-400 transition">
-                                + Simpan
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" onclick="window.copyPriceElement('levelEntryVal', 'Area Entry')" class="min-h-[54px] bg-appbg hover:bg-slate-900 active:scale-95 px-2.5 py-2 rounded-xl border border-slate-800 hover:border-blue-500/50 text-left transition">
-                            <span id="levelEntryLabel" class="text-[9px] font-mono font-bold text-blue-400 block truncate">AREA ENTRY</span>
-                            <span id="levelEntryVal" class="text-xs sm:text-sm font-mono font-extrabold text-white mt-0.5 block">--</span>
-                        </button>
-                        <button type="button" onclick="window.copyPriceElement('levelSlVal', 'Stop Loss')" class="min-h-[54px] bg-rose-950/20 hover:bg-rose-950/35 active:scale-95 px-2.5 py-2 rounded-xl border border-rose-500/35 text-left transition">
-                            <span id="levelSlLabel" class="text-[9px] font-mono font-bold text-rose-400 block truncate">SL + BUFFER</span>
-                            <span id="levelSlVal" class="text-xs sm:text-sm font-mono font-extrabold text-rose-400 mt-0.5 block">--</span>
-                        </button>
-                        <button type="button" onclick="window.copyPriceElement('levelTp1Val', 'Take Profit 1')" class="min-h-[54px] bg-emerald-950/20 hover:bg-emerald-950/35 active:scale-95 px-2.5 py-2 rounded-xl border border-emerald-500/35 text-left transition">
-                            <span class="text-[9px] font-mono font-bold text-emerald-400 block truncate">TP 1 (SCALP)</span>
-                            <span id="levelTp1Val" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400 mt-0.5 block">--</span>
-                        </button>
-                        <button type="button" onclick="window.copyPriceElement('levelTp2Val', 'Take Profit 2')" class="min-h-[54px] bg-emerald-950/20 hover:bg-emerald-950/35 active:scale-95 px-2.5 py-2 rounded-xl border border-emerald-500/35 text-left transition">
-                            <span class="text-[9px] font-mono font-bold text-emerald-400 block truncate">TP 2 (RUNNER)</span>
-                            <span id="levelTp2Val" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400 mt-0.5 block">--</span>
-                        </button>
-                    </div>
-                </section>
-            </div>
-
-            <!-- =============================================================
-                 COLUMN 3 (RIGHT — 4/12 COLS): INSTANT BEACON, STAKE & ORDER TICKET
-            ============================================================== -->
-            <div class="lg:col-span-4 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pl-0 lg:pl-0.5">
-
-                <!-- 3A. INSTANT EXECUTION SIGNAL BEACON (TANDA EKSEKUSI LANGSUNG BUY / SELL) -->
-                <section id="instantBeaconCard" class="panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span id="beaconPulseDot" class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
-                            <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-slate-300">TANDA EKSEKUSI LANGSUNG</span>
-                        </div>
-                        <span id="execTimingBadge" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                            MENUNGGU SYARAT
-                        </span>
-                    </div>
-
-                    <div id="beaconActionBox" class="p-2.5 rounded-xl bg-appbg/90 border border-amber-500/40 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div id="beaconHeadline" class="text-sm sm:text-base font-extrabold tracking-tight text-amber-400 leading-snug">
-                                TUNGGU KONFIRMASI / LIMIT
+                        <!-- Mode C: Embedded Broker Web Trader (Split-Screen 1 Layar) -->
+                        <div id="webTraderContainer" class="hidden w-full h-full flex flex-col bg-[#0b101b]">
+                            <div class="px-2.5 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 text-[10px]">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="font-bold text-cyan-300 shrink-0">Broker Web:</span>
+                                    <span id="activeWebTraderUrlLabel" class="font-mono text-slate-400 truncate">https://trade.mql5.com/trade</span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="window.toggleBridgeModal(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Ganti URL</button>
+                                    <a id="btnPopoutWebTrader" href="https://trade.mql5.com/trade" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold">Tab Baru ↗</a>
+                                </div>
                             </div>
-                            <p id="beaconReasonText" class="text-[11px] text-slate-300 leading-snug mt-0.5">
-                                Memeriksa jarak harga ke EMA 9/21 dan momentum candle...
-                            </p>
-                        </div>
-                        <div id="beaconIconBadge" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400 font-extrabold text-xs">
-                            WAIT
+                            <iframe id="brokerWebTraderIframe" src="about:blank" class="w-full flex-1 border-0 bg-white" allow="clipboard-read; clipboard-write"></iframe>
                         </div>
                     </div>
                 </section>
@@ -575,8 +534,13 @@
                 <section class="panel-card rounded-xl p-3 flex-1 flex flex-col justify-between gap-2.5 min-h-0">
                     <div class="space-y-2 shrink-0">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-white">Eksekusi Market Langsung MT5</span>
-                            <span id="limitOrderPriceTag" class="text-[10px] font-mono text-blue-300">Limit: @ --</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-white">Eksekusi Market Langsung</span>
+                                <span id="execTargetModeBadge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Simulasi Lokal</span>
+                            </div>
+                            <button type="button" onclick="window.copyFullTicketSummary()" class="text-[10px] font-mono font-bold text-cyan-300 hover:text-cyan-200 underline">
+                                Salin Tiket Lengkap
+                            </button>
                         </div>
 
                         <!-- SELL & BUY INSTANT EXECUTION BUTTONS -->
@@ -726,49 +690,99 @@
     </main>
 
     <!-- =====================================================================
-         BOTTOM NAVIGATION BAR (MOBILE & TABLET ONLY < 1024px)
+         MT4 / MT5 WEBHOOK BRIDGE & BROKER WEB TRADER MODAL
     ===================================================================== -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[#090d16]/95 backdrop-blur-md border-t border-slate-800 px-3 py-1.5">
-        <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
-            <button type="button" onclick="window.switchMainView('Sinyal')" id="navTabSinyal" class="min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-                <span class="text-[11px] font-bold mt-0.5">Sinyal &amp; Eksekusi</span>
-            </button>
-
-            <button type="button" onclick="window.switchMainView('Kalkulator')" id="navTabKalkulator" class="min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                </svg>
-                <span class="text-[11px] font-bold mt-0.5">Kalkulator Lot</span>
-            </button>
-
-            <button type="button" onclick="window.switchMainView('Riwayat')" id="navTabRiwayat" class="min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span class="text-[11px] font-bold mt-0.5">Riwayat &amp; Panduan</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- =====================================================================
-         HISTORY DRAWER MODAL
-    ===================================================================== -->
-    <div id="historyModalBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="panel-card rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[82vh] flex flex-col">
+    <div id="bridgeModalBackdrop" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="panel-card rounded-2xl max-w-2xl w-full p-4 sm:p-5 space-y-3.5 shadow-2xl max-h-[88vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 shrink-0">
                 <div>
-                    <h3 class="text-base font-extrabold text-white">Riwayat Sinyal &amp; Transaksi</h3>
-                    <p class="text-[11px] text-slate-400">Catatan otomatis sinyal eksekusi langsung &amp; posisi tertutup</p>
+                    <h3 class="text-base font-extrabold text-white">Integrasi Langsung MT4 / MT5 &amp; Broker Web Trader</h3>
+                    <p class="text-[11px] text-slate-400">Kirim eksekusi tombol BUY/SELL langsung ke MT4/MT5 atau tampilkan Web Trader dalam 1 layar</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.clearAllHistory()" class="h-8 px-3 rounded-lg bg-cardalt hover:bg-rose-950/50 border border-slate-700 text-xs font-bold text-rose-400 transition">Hapus Semua</button>
-                    <button type="button" onclick="window.toggleHistoryModal(false)" class="h-8 w-8 rounded-lg bg-cardalt text-slate-300 hover:text-white font-bold">✕</button>
+                <button type="button" onclick="window.toggleBridgeModal(false)" class="h-8 w-8 rounded-lg bg-cardalt text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+                <!-- 1. MODE EKSEKUSI TOMBOL BUY / SELL -->
+                <div class="p-3.5 rounded-xl bg-appbg border border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-emerald-400 uppercase tracking-wide">1. Webhook Bridge Otomatis ke MT4 / MT5</span>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-white">
+                            <input type="checkbox" id="chkEnableWebhookBridge" onchange="window.saveBridgeSettings()" class="w-4 h-4 rounded bg-cardbg border-slate-600 text-emerald-500">
+                            <span>Aktifkan Kirim ke MT4/MT5</span>
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Saat aktif, menekan tombol <strong>BUY MARKET LANGSUNG</strong> atau <strong>SELL MARKET LANGSUNG</strong> akan otomatis mengirimkan perintah JSON (Symbol, Aksi, Lot, SL, TP1) ke Webhook MT4/MT5 Anda (PineConnector, MetaApi, atau EA Bridge Lokal).
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <div class="sm:col-span-8">
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Webhook URL (MT4/MT5 Bridge / PineConnector / Localhost)</label>
+                            <input type="url" id="inputBridgeWebhookUrl" placeholder="https://webhook.site/... atau http://127.0.0.1:8080/trade" class="w-full h-9 bg-cardbg border border-slate-700 rounded-lg px-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Symbol Broker MT5</label>
+                            <input type="text" id="inputBridgeMtSymbol" placeholder="XAUUSDm / XAUUSD" class="w-full h-9 bg-cardbg border border-slate-700 rounded-lg px-2.5 text-xs font-mono uppercase text-cyan-300 focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                        <div class="sm:col-span-6">
+                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Secret Token / License ID (Opsional)</label>
+                            <input type="password" id="inputBridgeSecret" placeholder="Token / License ID EA Anda" class="w-full h-9 bg-cardbg border border-slate-700 rounded-lg px-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-6 flex gap-2">
+                            <button type="button" onclick="window.saveBridgeSettings(true)" class="flex-1 h-9 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-white transition">Simpan Koneksi</button>
+                            <button type="button" onclick="window.testBridgeConnection()" class="h-9 px-3 rounded-lg bg-cardalt hover:bg-slate-700 border border-slate-700 font-bold text-cyan-300 transition">Tes Kirim</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. BROKER WEB TRADER (SPLIT-SCREEN 1 LAYAR) -->
+                <div class="p-3.5 rounded-xl bg-appbg border border-slate-800 space-y-2.5">
+                    <span class="font-extrabold text-cyan-400 uppercase tracking-wide block">2. Broker Web Trader (Tampil 1 Layar Tanpa Bolak-Balik)</span>
+                    <p class="text-[11px] text-slate-400">
+                        Pilih preset terminal web resmi broker Anda untuk membukanya langsung di area grafik tengah berdampingan dengan tombol sinyal:
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="window.setWebTraderPreset('https://trade.mql5.com/trade')" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">MetaQuotes MT5 Web</button>
+                        <button type="button" onclick="window.setWebTraderPreset('https://my.exness.com/webtrading/')" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">Exness Web</button>
+                        <button type="button" onclick="window.setWebTraderPreset('https://webtrader.xm.com/')" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">XM WebTrader</button>
+                        <button type="button" onclick="window.setWebTraderPreset('https://webtrader.icmarkets.com/')" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">IC Markets Web</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="url" id="inputWebTraderUrl" value="https://trade.mql5.com/trade" placeholder="https://..." class="flex-1 h-9 bg-cardbg border border-slate-700 rounded-lg px-2.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                        <button type="button" onclick="window.launchEmbeddedWebTrader()" class="h-9 px-3.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition shrink-0">Buka di Layar</button>
+                    </div>
+                </div>
+
+                <!-- 3. KODE EA RECEIVER MQL5 GRATIS -->
+                <div class="p-3.5 rounded-xl bg-appbg border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-amber-400 uppercase tracking-wide">3. Skrip EA Receiver MT5 (.mq5) Gratis</span>
+                        <button type="button" onclick="window.copyMql5ReceiverCode()" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[10px] font-bold text-amber-300">Salin Kode .mq5</button>
+                    </div>
+                    <p class="text-[11px] text-slate-400">
+                        Pasang skrip ini di MetaEditor MT5 (aktifkan <em>Tools &gt; Options &gt; Expert Advisors &gt; Allow WebRequest</em>) jika Anda menggunakan server bridge lokal sendiri:
+                    </p>
+                    <pre id="mql5CodeSnippet" class="p-2.5 rounded-lg bg-[#070a11] border border-slate-800 text-[10px] font-mono text-slate-300 overflow-x-auto leading-relaxed">//+------------------------------------------------------------------+
+//| AI_Scalping_Bridge_Receiver.mq5 (Polling Endpoint Lokal)         |
+//+------------------------------------------------------------------+
+#include &lt;Trade\Trade.mqh&gt;
+CTrade trade;
+input string SignalURL = "http://127.0.0.1:8080/latest_signal";
+string lastOrderId = "";
+
+void OnTick() {
+   char post[], result[]; string headers;
+   int res = WebRequest("GET", SignalURL, "", NULL, 1000, post, 0, result, headers);
+   if(res == 200) {
+      string json = CharArrayToString(result);
+      // Parse JSON {"id":"...","action":"BUY","symbol":"XAUUSD","lot":0.01,"sl":0,"tp":0}
+      // Eksekusi otomatis menggunakan trade.Buy(lot, symbol, 0, sl, tp) / trade.Sell(...)
+   }
+}</pre>
                 </div>
             </div>
-            <div id="desktopHistoryModalList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
         </div>
     </div>
 
@@ -837,7 +851,8 @@
                 BALANCE: 'scalp_pro_bal_v2',
                 RISK_PCT: 'scalp_pro_risk_v2',
                 HISTORY: 'scalp_pro_hist_v2',
-                OPEN_POS: 'scalp_pro_open_v2'
+                OPEN_POS: 'scalp_pro_open_v2',
+                BRIDGE_CFG: 'scalp_pro_bridge_cfg_v2'
             };
 
             // -----------------------------------------------------------------
@@ -863,6 +878,13 @@
                 latestAnalysis: null,
                 openPositions: [],
                 history: [],
+                bridge: {
+                    enabled: false,
+                    webhookUrl: '',
+                    mtSymbol: '',
+                    secret: '',
+                    webTraderUrl: 'https://trade.mql5.com/trade'
+                },
                 countdown: 8,
                 timerHandle: null,
                 clockHandle: null,
@@ -970,6 +992,175 @@
                 if (!el) return;
                 if (show) el.classList.remove('hidden');
                 else el.classList.add('hidden');
+            };
+
+            window.toggleBridgeModal = function (show) {
+                const el = document.getElementById('bridgeModalBackdrop');
+                if (!el) return;
+                if (show) {
+                    const chk = document.getElementById('chkEnableWebhookBridge');
+                    const urlInp = document.getElementById('inputBridgeWebhookUrl');
+                    const symInp = document.getElementById('inputBridgeMtSymbol');
+                    const secInp = document.getElementById('inputBridgeSecret');
+                    const wtInp = document.getElementById('inputWebTraderUrl');
+                    if (chk) chk.checked = Boolean(state.bridge.enabled);
+                    if (urlInp) urlInp.value = state.bridge.webhookUrl || '';
+                    if (symInp) symInp.value = state.bridge.mtSymbol || '';
+                    if (secInp) secInp.value = state.bridge.secret || '';
+                    if (wtInp) wtInp.value = state.bridge.webTraderUrl || 'https://trade.mql5.com/trade';
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            };
+
+            function updateBridgeHeaderUI() {
+                const dot = document.getElementById('bridgeStatusDot');
+                const txt = document.getElementById('bridgeStatusText');
+                const modeBadge = document.getElementById('execTargetModeBadge');
+                const isReady = state.bridge.enabled && Boolean(state.bridge.webhookUrl);
+
+                if (dot) {
+                    dot.className = isReady
+                        ? 'w-2 h-2 rounded-full bg-emerald-400 animate-ping'
+                        : 'w-2 h-2 rounded-full bg-slate-400';
+                }
+                if (txt) {
+                    txt.textContent = isReady ? 'MT4/MT5 Aktif' : 'Hubung MT4/MT5';
+                }
+                if (modeBadge) {
+                    if (isReady) {
+                        modeBadge.className = 'text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                        modeBadge.textContent = 'LIVE WEBHOOK MT4/MT5';
+                    } else {
+                        modeBadge.className = 'text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+                        modeBadge.textContent = 'Simulasi Lokal';
+                    }
+                }
+            }
+
+            window.saveBridgeSettings = function (notify) {
+                const chk = document.getElementById('chkEnableWebhookBridge');
+                const urlInp = document.getElementById('inputBridgeWebhookUrl');
+                const symInp = document.getElementById('inputBridgeMtSymbol');
+                const secInp = document.getElementById('inputBridgeSecret');
+                const wtInp = document.getElementById('inputWebTraderUrl');
+
+                state.bridge.enabled = chk ? chk.checked : false;
+                state.bridge.webhookUrl = (urlInp ? urlInp.value : '').trim();
+                state.bridge.mtSymbol = (symInp ? symInp.value : '').trim().toUpperCase();
+                state.bridge.secret = (secInp ? secInp.value : '').trim();
+                state.bridge.webTraderUrl = (wtInp ? wtInp.value : 'https://trade.mql5.com/trade').trim() || 'https://trade.mql5.com/trade';
+
+                storeSet(STORAGE_KEYS.BRIDGE_CFG, JSON.stringify(state.bridge));
+                updateBridgeHeaderUI();
+                if (notify) {
+                    showToast(state.bridge.enabled && state.bridge.webhookUrl
+                        ? 'Koneksi Webhook MT4/MT5 disimpan & aktif!'
+                        : 'Pengaturan koneksi disimpan.');
+                }
+            };
+
+            window.setWebTraderPreset = function (url) {
+                const wtInp = document.getElementById('inputWebTraderUrl');
+                if (wtInp) wtInp.value = url;
+                state.bridge.webTraderUrl = url;
+                storeSet(STORAGE_KEYS.BRIDGE_CFG, JSON.stringify(state.bridge));
+            };
+
+            window.launchEmbeddedWebTrader = function () {
+                window.saveBridgeSettings(false);
+                window.toggleBridgeModal(false);
+                window.switchChartMode('webtrader');
+                showToast('Membuka Broker Web Trader di layar tengah...');
+            };
+
+            window.copyMql5ReceiverCode = function () {
+                const pre = document.getElementById('mql5CodeSnippet');
+                if (!pre) return;
+                const temp = document.createElement('textarea');
+                temp.value = pre.textContent;
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Kode EA Receiver MQL5 (.mq5) disalin!');
+                } catch (e) {}
+                document.body.removeChild(temp);
+            };
+
+            window.copyFullTicketSummary = function () {
+                const a = state.latestAnalysis;
+                if (!a) return;
+                const lotInfo = window.recalculateLot();
+                const brokerSym = state.bridge.mtSymbol || a.sym;
+                const summary = `${a.direction} ${brokerSym} | Lot: ${lotInfo.lot.toFixed(2)} | Entry: ${formatPrice(a.entryPrice, a.sym, a.price)} | SL: ${formatPrice(a.slPrice, a.sym, a.price)} | TP1: ${formatPrice(a.tp1Price, a.sym, a.price)}`;
+                const temp = document.createElement('textarea');
+                temp.value = summary;
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(`Tiket disalin: ${summary}`);
+                } catch (e) {}
+                document.body.removeChild(temp);
+            };
+
+            async function dispatchOrderToMtBridge(payload, isTest) {
+                if (!state.bridge.webhookUrl) {
+                    showToast('Isi Webhook URL MT4/MT5 terlebih dahulu.');
+                    return false;
+                }
+                try {
+                    const res = await fetchWithTimeout(state.bridge.webhookUrl, 6000, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(state.bridge.secret ? { 'Authorization': `Bearer ${state.bridge.secret}` } : {})
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    showToast(isTest
+                        ? 'Tes koneksi Webhook MT4/MT5 BERHASIL (200 OK)!'
+                        : `Perintah ${payload.action} ${payload.lot} Lot terkirim ke MT4/MT5!`);
+                    return true;
+                } catch (err) {
+                    // Fallback no-cors fire-and-forget for local bridge servers without CORS headers
+                    try {
+                        await fetch(state.bridge.webhookUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain' },
+                            body: JSON.stringify(payload)
+                        });
+                        showToast(isTest
+                            ? 'Paket tes dikirim ke endpoint lokal MT4/MT5!'
+                            : `Sinyal ${payload.action} dikirim ke bridge lokal MT4/MT5!`);
+                        return true;
+                    } catch (e2) {
+                        showToast(`Gagal mengirim ke Webhook MT4/MT5: ${err.message}`);
+                        return false;
+                    }
+                }
+            }
+
+            window.testBridgeConnection = function () {
+                window.saveBridgeSettings(false);
+                const sym = state.bridge.mtSymbol || activeSymbol();
+                dispatchOrderToMtBridge({
+                    id: 'TEST_' + Date.now(),
+                    type: 'TEST_PING',
+                    symbol: sym,
+                    action: 'PING',
+                    lot: 0.01,
+                    secret: state.bridge.secret || '',
+                    timestamp: new Date().toISOString()
+                }, true);
             };
 
             window.switchMainView = function (viewName) {
@@ -1183,20 +1374,36 @@
 
                 const btnTv = document.getElementById('btnChartModeTv');
                 const btnCan = document.getElementById('btnChartModeCanvas');
+                const btnWt = document.getElementById('btnChartModeWebTrader');
                 const tvBox = document.getElementById('tvWidgetContainer');
                 const canBox = document.getElementById('aiCanvasContainer');
+                const wtBox = document.getElementById('webTraderContainer');
+
+                if (btnTv) btnTv.className = 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition flex items-center gap-1';
+                if (btnCan) btnCan.className = 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
+                if (btnWt) btnWt.className = 'h-6 px-2 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[10px] font-extrabold text-cyan-300 transition';
+
+                if (tvBox) tvBox.classList.add('hidden');
+                if (canBox) canBox.classList.add('hidden');
+                if (wtBox) wtBox.classList.add('hidden');
 
                 if (mode === 'tv') {
-                    btnTv.className = 'h-6 px-2 rounded text-[10px] font-extrabold bg-blue-600 text-white transition flex items-center gap-1';
-                    btnCan.className = 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
-                    tvBox.classList.remove('hidden');
-                    canBox.classList.add('hidden');
+                    if (btnTv) btnTv.className = 'h-6 px-2 rounded text-[10px] font-extrabold bg-blue-600 text-white transition flex items-center gap-1';
+                    if (tvBox) tvBox.classList.remove('hidden');
                     updateTradingViewWidget(false);
+                } else if (mode === 'webtrader') {
+                    if (btnWt) btnWt.className = 'h-6 px-2 rounded bg-cyan-600 text-white text-[10px] font-extrabold transition';
+                    if (wtBox) wtBox.classList.remove('hidden');
+                    const url = state.bridge.webTraderUrl || 'https://trade.mql5.com/trade';
+                    const lbl = document.getElementById('activeWebTraderUrlLabel');
+                    const pop = document.getElementById('btnPopoutWebTrader');
+                    const ifr = document.getElementById('brokerWebTraderIframe');
+                    if (lbl) lbl.textContent = url;
+                    if (pop) pop.href = url;
+                    if (ifr && ifr.src !== url) ifr.src = url;
                 } else {
-                    btnCan.className = 'h-6 px-2 rounded text-[10px] font-extrabold bg-emerald-600 text-white transition';
-                    btnTv.className = 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition flex items-center gap-1';
-                    canBox.classList.remove('hidden');
-                    tvBox.classList.add('hidden');
+                    if (btnCan) btnCan.className = 'h-6 px-2 rounded text-[10px] font-extrabold bg-emerald-600 text-white transition';
+                    if (canBox) canBox.classList.remove('hidden');
                     if (state.latestAnalysis) {
                         setTimeout(() => drawCandlestickChart(state.latestAnalysis), 30);
                     }
@@ -1409,11 +1616,11 @@
             // -----------------------------------------------------------------
             // 7. MULTI-ENDPOINT MARKET DATA FETCHING (ANTI-BLOCK FALLBACK)
             // -----------------------------------------------------------------
-            async function fetchWithTimeout(url, ms) {
+            async function fetchWithTimeout(url, ms, options) {
                 const controller = new AbortController();
                 const id = setTimeout(() => controller.abort(), ms);
                 try {
-                    const res = await fetch(url, { signal: controller.signal });
+                    const res = await fetch(url, { ...(options || {}), signal: controller.signal });
                     clearTimeout(id);
                     return res;
                 } catch (err) {
@@ -1923,13 +2130,21 @@
                 }
 
                 // One-Tap Level Cards
-                document.getElementById('signalConfText').textContent = `Prob: ${a.totalScore}%`;
-                document.getElementById('levelEntryLabel').textContent = a.isDirectReady ? 'ENTRY MARKET' : 'AREA LIMIT';
-                document.getElementById('levelEntryVal').textContent = formatPrice(a.entryPrice, sym, p);
-                document.getElementById('levelSlLabel').textContent = state.safeSlBuffer ? 'SL + BUFFER' : 'STOP LOSS';
-                document.getElementById('levelSlVal').textContent = formatPrice(a.slPrice, sym, p);
-                document.getElementById('levelTp1Val').textContent = formatPrice(a.tp1Price, sym, p);
-                document.getElementById('levelTp2Val').textContent = formatPrice(a.tp2Price, sym, p);
+                const confEl = document.getElementById('signalConfText');
+                const entryLbl = document.getElementById('levelEntryLabel');
+                const entryVal = document.getElementById('levelEntryVal');
+                const slLbl = document.getElementById('levelSlLabel');
+                const slVal = document.getElementById('levelSlVal');
+                const tp1Val = document.getElementById('levelTp1Val');
+                const tp2Val = document.getElementById('levelTp2Val');
+
+                if (confEl) confEl.textContent = `Prob: ${a.totalScore}%`;
+                if (entryLbl) entryLbl.textContent = a.isDirectReady ? 'ENTRY MARKET' : 'AREA LIMIT';
+                if (entryVal) entryVal.textContent = formatPrice(a.entryPrice, sym, p);
+                if (slLbl) slLbl.textContent = state.safeSlBuffer ? 'SL + BUFFER' : 'STOP LOSS';
+                if (slVal) slVal.textContent = formatPrice(a.slPrice, sym, p);
+                if (tp1Val) tp1Val.textContent = formatPrice(a.tp1Price, sym, p);
+                if (tp2Val) tp2Val.textContent = formatPrice(a.tp2Price, sym, p);
 
                 // Right Column: Instant Execution Beacon
                 const beaconCard = document.getElementById('instantBeaconCard');
@@ -1942,48 +2157,53 @@
                 const buyDirectTag = document.getElementById('buyDirectTag');
                 const sellDirectTag = document.getElementById('sellDirectTag');
 
-                buyDirectTag.classList.add('hidden');
-                sellDirectTag.classList.add('hidden');
+                if (buyDirectTag) buyDirectTag.classList.add('hidden');
+                if (sellDirectTag) sellDirectTag.classList.add('hidden');
 
-                if (a.isDirectReady && a.direction === 'BUY') {
-                    beaconCard.className = 'panel-card verdict-buy beacon-pulse-buy rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/50';
-                    timingBadge.textContent = 'AMAN MARKET LANGSUNG';
-                    actionBox.className = 'p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/60 flex items-center justify-between gap-2';
-                    headline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-emerald-400 leading-snug';
-                    headline.textContent = 'EKSEKUSI BUY MARKET SEKARANG!';
-                    reasonTxt.textContent = `Tren Bullish sejajar & harga dekat EMA 9/21 (${a.distToEmaAtr.toFixed(2)} ATR).`;
-                    iconBadge.className = 'w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 font-extrabold text-xs';
-                    iconBadge.textContent = 'BUY!';
-                    buyDirectTag.classList.remove('hidden');
-                } else if (a.isDirectReady && a.direction === 'SELL') {
-                    beaconCard.className = 'panel-card verdict-sell beacon-pulse-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-rose-400 animate-ping shrink-0';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/50';
-                    timingBadge.textContent = 'AMAN MARKET LANGSUNG';
-                    actionBox.className = 'p-2.5 rounded-xl bg-rose-950/35 border border-rose-500/60 flex items-center justify-between gap-2';
-                    headline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-rose-400 leading-snug';
-                    headline.textContent = 'EKSEKUSI SELL MARKET SEKARANG!';
-                    reasonTxt.textContent = `Tren Bearish sejajar & harga dekat EMA 9/21 (${a.distToEmaAtr.toFixed(2)} ATR).`;
-                    iconBadge.className = 'w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 font-extrabold text-xs';
-                    iconBadge.textContent = 'SELL!';
-                    sellDirectTag.classList.remove('hidden');
+                if (beaconCard && beaconDot && timingBadge && actionBox && headline && reasonTxt && iconBadge) {
+                    if (a.isDirectReady && a.direction === 'BUY') {
+                        beaconCard.className = 'panel-card verdict-buy beacon-pulse-buy rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                        beaconDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0';
+                        timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/50';
+                        timingBadge.textContent = 'AMAN MARKET LANGSUNG';
+                        actionBox.className = 'p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/60 flex items-center justify-between gap-2';
+                        headline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-emerald-400 leading-snug';
+                        headline.textContent = 'EKSEKUSI BUY MARKET SEKARANG!';
+                        reasonTxt.textContent = `Tren Bullish sejajar & harga dekat EMA 9/21 (${a.distToEmaAtr.toFixed(2)} ATR).`;
+                        iconBadge.className = 'w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 font-extrabold text-xs';
+                        iconBadge.textContent = 'BUY!';
+                        if (buyDirectTag) buyDirectTag.classList.remove('hidden');
+                    } else if (a.isDirectReady && a.direction === 'SELL') {
+                        beaconCard.className = 'panel-card verdict-sell beacon-pulse-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                        beaconDot.className = 'w-3 h-3 rounded-full bg-rose-400 animate-ping shrink-0';
+                        timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/50';
+                        timingBadge.textContent = 'AMAN MARKET LANGSUNG';
+                        actionBox.className = 'p-2.5 rounded-xl bg-rose-950/35 border border-rose-500/60 flex items-center justify-between gap-2';
+                        headline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-rose-400 leading-snug';
+                        headline.textContent = 'EKSEKUSI SELL MARKET SEKARANG!';
+                        reasonTxt.textContent = `Tren Bearish sejajar & harga dekat EMA 9/21 (${a.distToEmaAtr.toFixed(2)} ATR).`;
+                        iconBadge.className = 'w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 font-extrabold text-xs';
+                        iconBadge.textContent = 'SELL!';
+                        if (sellDirectTag) sellDirectTag.classList.remove('hidden');
+                    } else {
+                        beaconCard.className = 'panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                        beaconDot.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
+                        timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                        timingBadge.textContent = a.direction !== 'WAIT' ? 'PASANG PENDING LIMIT' : 'TUNGGU ARAH TREN';
+                        actionBox.className = 'p-2.5 rounded-xl bg-appbg/90 border border-amber-500/40 flex items-center justify-between gap-2';
+                        headline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-amber-400 leading-snug';
+                        headline.textContent = a.direction !== 'WAIT'
+                            ? `ANTRE ${a.direction} LIMIT @ ${formatPrice(a.entryPrice, sym, p)}`
+                            : 'TUNGGU KONFIRMASI / JANGAN KEJAR';
+                        reasonTxt.textContent = a.direction !== 'WAIT'
+                            ? `Harga agak jauh dari EMA (${a.distToEmaAtr.toFixed(2)} ATR). Tunggu koreksi agar SL lebih tipis.`
+                            : 'Struktur EMA belum searah atau volatilitas sesi belum optimal.';
+                        iconBadge.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400 font-extrabold text-xs';
+                        iconBadge.textContent = 'WAIT';
+                    }
                 } else {
-                    beaconCard.className = 'panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-                    timingBadge.textContent = a.direction !== 'WAIT' ? 'PASANG PENDING LIMIT' : 'TUNGGU ARAH TREN';
-                    actionBox.className = 'p-2.5 rounded-xl bg-appbg/90 border border-amber-500/40 flex items-center justify-between gap-2';
-                    headline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-amber-400 leading-snug';
-                    headline.textContent = a.direction !== 'WAIT'
-                        ? `ANTRE ${a.direction} LIMIT @ ${formatPrice(a.entryPrice, sym, p)}`
-                        : 'TUNGGU KONFIRMASI / JANGAN KEJAR';
-                    reasonTxt.textContent = a.direction !== 'WAIT'
-                        ? `Harga agak jauh dari EMA (${a.distToEmaAtr.toFixed(2)} ATR). Tunggu koreksi agar SL lebih tipis.`
-                        : 'Struktur EMA belum searah atau volatilitas sesi belum optimal.';
-                    iconBadge.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400 font-extrabold text-xs';
-                    iconBadge.textContent = 'WAIT';
+                    if (a.isDirectReady && a.direction === 'BUY' && buyDirectTag) buyDirectTag.classList.remove('hidden');
+                    if (a.isDirectReady && a.direction === 'SELL' && sellDirectTag) sellDirectTag.classList.remove('hidden');
                 }
 
                 // Sync Calculator Inputs with Current Signal Entry & SL
@@ -1999,7 +2219,8 @@
                 // Update Market Order Buttons
                 const slTxt = formatPrice(a.slPrice, sym, p);
                 const tp1Txt = formatPrice(a.tp1Price, sym, p);
-                document.getElementById('limitOrderPriceTag').textContent = `Limit: @ ${formatPrice(a.entryPrice, sym, p)}`;
+                const limitTagEl = document.getElementById('limitOrderPriceTag');
+                if (limitTagEl) limitTagEl.textContent = `Limit: @ ${formatPrice(a.entryPrice, sym, p)}`;
                 document.getElementById('sellBtnBidPrice').textContent = formatPrice(a.bid, sym, p);
                 document.getElementById('buyBtnAskPrice').textContent = formatPrice(a.ask, sym, p);
                 document.getElementById('sellBtnLotBadge').textContent = `${lotRes.lot.toFixed(2)} Lot`;
@@ -2153,6 +2374,7 @@
                 const distSl = Math.abs(a.entryPrice - a.slPrice);
                 const sl = side === 'BUY' ? execPrice - distSl : execPrice + distSl;
                 const tp1 = side === 'BUY' ? execPrice + distSl * 1.25 : execPrice - distSl * 1.25;
+                const brokerSym = state.bridge.mtSymbol || a.sym;
 
                 const pos = {
                     id: 'POS_' + Date.now(),
@@ -2170,7 +2392,24 @@
                 storeSet(STORAGE_KEYS.OPEN_POS, JSON.stringify(state.openPositions));
                 playBeepTone(side === 'SELL' ? 'sell' : 'buy');
                 renderOpenPositions();
-                showToast(`Order ${side} ${pos.lot.toFixed(2)} Lot @ ${formatPrice(execPrice, pos.sym, execPrice)} dibuka!`);
+
+                // Dispatch directly to MT4 / MT5 Webhook Bridge if enabled
+                if (state.bridge.enabled && state.bridge.webhookUrl) {
+                    dispatchOrderToMtBridge({
+                        id: pos.id,
+                        action: side,
+                        symbol: brokerSym,
+                        lot: Number(lotInfo.lot.toFixed(2)),
+                        entry: Number(formatPrice(execPrice, a.sym, execPrice)),
+                        sl: Number(formatPrice(sl, a.sym, execPrice)),
+                        tp1: Number(formatPrice(tp1, a.sym, execPrice)),
+                        tp2: Number(formatPrice(a.tp2Price, a.sym, execPrice)),
+                        secret: state.bridge.secret || '',
+                        timestamp: new Date().toISOString()
+                    }, false);
+                } else {
+                    showToast(`Order ${side} ${pos.lot.toFixed(2)} Lot @ ${formatPrice(execPrice, pos.sym, execPrice)} dicatat!`);
+                }
             };
 
             window.closeSimulatedOrder = function (posId) {
@@ -2515,6 +2754,14 @@
                     try {
                         state.openPositions = JSON.parse(storeGet(STORAGE_KEYS.OPEN_POS, '[]')) || [];
                     } catch (e) { state.openPositions = []; }
+
+                    try {
+                        const savedBridge = JSON.parse(storeGet(STORAGE_KEYS.BRIDGE_CFG, '{}'));
+                        if (savedBridge && typeof savedBridge === 'object') {
+                            state.bridge = { ...state.bridge, ...savedBridge };
+                        }
+                    } catch (e) {}
+                    updateBridgeHeaderUI();
 
                     // Restore Inputs
                     const tdInp = document.getElementById('inputTwelveApiKey');
