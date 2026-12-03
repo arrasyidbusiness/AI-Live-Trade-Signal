@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -331,9 +332,40 @@
                     </div>
 
                     <!-- READY-TO-COPY TRADING PLAN BOXES (ONE-TAP COPY) -->
-                    <div class="space-y-2">
+                    <div class="space-y-3">
+                        <!-- MT5 BROKER OFFSET & SPREAD BUFFER CONTROL BAR -->
+                        <div class="bg-surface-950/90 rounded-2xl p-3.5 border border-slate-800/90 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-cyan-400"></i>
+                                    <span class="text-xs font-bold text-slate-200">Koreksi Harga MT5 (Offset)</span>
+                                    <span id="activeOffsetBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">0.00</span>
+                                </div>
+                                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="checkbox" id="toggleSpreadBuffer" onchange="handleOffsetOrBufferChange()" class="w-3.5 h-3.5 rounded accent-emerald-500 bg-slate-900 border-slate-700">
+                                    <span class="text-[11px] font-semibold text-slate-300">Buffer SL Aman (+1.5x ATR/Spread)</span>
+                                </label>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center bg-surface-900 border border-slate-700/90 rounded-xl p-1 flex-1 min-w-[170px]">
+                                    <button type="button" onclick="nudgeBrokerOffset(-1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-mono font-bold text-slate-200 transition">-1</button>
+                                    <input type="number" id="inputBrokerOffset" value="0" step="any" oninput="handleOffsetOrBufferChange()" placeholder="0.00" class="w-full bg-transparent text-center font-mono text-xs sm:text-sm font-bold text-cyan-300 focus:outline-none px-2">
+                                    <button type="button" onclick="nudgeBrokerOffset(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-mono font-bold text-slate-200 transition">+1</button>
+                                </div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="setQuickOffset(-2.0)" class="px-2.5 py-2 rounded-xl bg-surface-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300 transition">-2.0</button>
+                                    <button type="button" onclick="setQuickOffset(-1.5)" class="px-2.5 py-2 rounded-xl bg-surface-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300 transition">-1.5</button>
+                                    <button type="button" onclick="setQuickOffset(0)" class="px-2.5 py-2 rounded-xl bg-surface-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-400 transition">Reset</button>
+                                    <button type="button" onclick="setQuickOffset(1.5)" class="px-2.5 py-2 rounded-xl bg-surface-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300 transition">+1.5</button>
+                                    <button type="button" onclick="setQuickOffset(2.0)" class="px-2.5 py-2 rounded-xl bg-surface-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300 transition">+2.0</button>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-500">Isi selisih harga MT5 dikurangi harga web (contoh: MT5 <span class="font-mono text-slate-400">3656.50</span>, Web <span class="font-mono text-slate-400">3655.00</span> → isi <span class="font-mono text-cyan-400">+1.5</span>). Tersimpan otomatis per pair.</p>
+                        </div>
+
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Trading Plan Siap Salin (Ketuk untuk Copy)</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Trading Plan MT5 Siap Salin (Ketuk untuk Copy)</span>
                             <span id="planRRBadge" class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/20">R:R 1 : 1.50</span>
                         </div>
 
@@ -602,7 +634,9 @@
             BALANCE: 'ats_balance',
             RISK_PCT: 'ats_risk_pct',
             TWELVE_KEY: 'ats_twelvedata_key',
-            JOURNAL: 'ats_signal_journal'
+            JOURNAL: 'ats_signal_journal',
+            OFFSETS: 'ats_broker_offsets',
+            SPREAD_BUFFER: 'ats_spread_buffer'
         };
 
         let state = {
@@ -617,7 +651,9 @@
             maxCountdown: 10,
             timerId: null,
             latestCandles: [],
-            latestPlan: null
+            latestPlan: null,
+            brokerOffsets: JSON.parse(localStorage.getItem(STORAGE_KEYS.OFFSETS) || '{}'),
+            useSpreadBuffer: localStorage.getItem(STORAGE_KEYS.SPREAD_BUFFER) === 'true'
         };
 
         const PAIR_METADATA = {
@@ -650,6 +686,55 @@
             if (state.sourceMode === 'binance') return state.binancePair;
             if (state.forexPair === 'CUSTOM') return (state.customForex || 'XAG/USD').toUpperCase();
             return state.forexPair;
+        }
+
+        function getActiveBrokerOffset() {
+            const pair = getActivePair();
+            const val = parseFloat(state.brokerOffsets[pair]);
+            return isNaN(val) ? 0 : val;
+        }
+
+        function syncOffsetInputForActivePair() {
+            const offset = getActiveBrokerOffset();
+            const inp = document.getElementById('inputBrokerOffset');
+            const badge = document.getElementById('activeOffsetBadge');
+            if (inp) inp.value = offset;
+            if (badge) {
+                const sign = offset > 0 ? '+' : '';
+                badge.textContent = `${sign}${offset}`;
+            }
+        }
+
+        function handleOffsetOrBufferChange() {
+            const pair = getActivePair();
+            const rawVal = parseFloat(document.getElementById('inputBrokerOffset').value);
+            state.brokerOffsets[pair] = isNaN(rawVal) ? 0 : rawVal;
+            localStorage.setItem(STORAGE_KEYS.OFFSETS, JSON.stringify(state.brokerOffsets));
+
+            state.useSpreadBuffer = document.getElementById('toggleSpreadBuffer').checked;
+            localStorage.setItem(STORAGE_KEYS.SPREAD_BUFFER, state.useSpreadBuffer);
+
+            syncOffsetInputForActivePair();
+
+            if (state.latestCandles.length > 0) {
+                const tfLabels = { '1m': 'M1', '5m': 'M5', '15m': 'M15', '1h': 'H1', '4h': 'H4' };
+                runTechnicalAnalysis(state.latestCandles, pair, tfLabels[state.timeframe]);
+            }
+        }
+
+        function setQuickOffset(val) {
+            document.getElementById('inputBrokerOffset').value = val;
+            handleOffsetOrBufferChange();
+            showToast(`Koreksi harga ${getActivePair()} diatur ke ${val > 0 ? '+' + val : val}`);
+        }
+
+        function nudgeBrokerOffset(deltaSteps) {
+            const spec = getPairSpec(getActivePair());
+            const stepUnit = spec.decimals <= 2 ? 0.5 : spec.pipSize * 5;
+            const current = getActiveBrokerOffset();
+            const next = Number((current + deltaSteps * stepUnit).toFixed(spec.decimals));
+            document.getElementById('inputBrokerOffset').value = next;
+            handleOffsetOrBufferChange();
         }
 
         // ---------------------------------------------------------------------
@@ -741,6 +826,7 @@
                 if (state.forexPair === 'CUSTOM') boxCus.classList.remove('hidden');
             }
 
+            syncOffsetInputForActivePair();
             manualRefreshNow();
         }
 
@@ -751,6 +837,7 @@
             const boxCus = document.getElementById('boxCustomForex');
             if (val === 'CUSTOM') boxCus.classList.remove('hidden');
             else boxCus.classList.add('hidden');
+            syncOffsetInputForActivePair();
             manualRefreshNow();
         }
 
@@ -759,6 +846,7 @@
             state.customForex = document.getElementById('inputCustomForex').value.trim().toUpperCase();
             localStorage.setItem(STORAGE_KEYS.BINANCE_PAIR, state.binancePair);
             localStorage.setItem(STORAGE_KEYS.CUSTOM_FOREX, state.customForex);
+            syncOffsetInputForActivePair();
             manualRefreshNow();
         }
 
@@ -1019,8 +1107,17 @@
             state.latestCandles = candles;
             const spec = getPairSpec(pair);
             const dec = spec.decimals;
+            const offset = getActiveBrokerOffset();
 
-            const closes = candles.map(c => c.close);
+            // Apply broker offset to candle series so chart & levels match MT5
+            const adjustedCandles = candles.map(c => ({
+                open: c.open + offset,
+                high: c.high + offset,
+                low: c.low + offset,
+                close: c.close + offset
+            }));
+
+            const closes = adjustedCandles.map(c => c.close);
             const livePrice = closes[closes.length - 1];
 
             const ema20Series = calcEMASeries(closes, 20);
@@ -1028,9 +1125,9 @@
             const ema20 = ema20Series[ema20Series.length - 1];
             const ema50 = ema50Series[ema50Series.length - 1];
             const rsi = calcRSI(closes, 14);
-            const atr = calcATR(candles, 14) || (livePrice * 0.002);
+            const atr = calcATR(adjustedCandles, 14) || (livePrice * 0.002);
 
-            const lookback = candles.slice(-21, -1);
+            const lookback = adjustedCandles.slice(-21, -1);
             const support = Math.min(...lookback.map(c => c.low));
             const resistance = Math.max(...lookback.map(c => c.high));
 
@@ -1113,12 +1210,11 @@
                 modeTheme = 'wait';
                 confidence = Math.min(58, Math.max(40, Math.round(50 + Math.abs(score) * 4)));
                 plainSummary = `Sinyal pada ${pair} (${tfLabel}) belum searah antara tren dan momentum. Sebaiknya tunggu hingga candle menembus area Support atau Resistance terdekat.`;
-            }
-
-            // Entry, SL, TP1, TP2 Calculation
+            // Entry, SL, TP1, TP2 Calculation (with optional Spread Buffer)
             const entry = livePrice;
             const isSell = modeTheme === 'sell';
-            const sl = isSell ? entry + atr * 1.5 : entry - atr * 1.5;
+            const spreadBuffer = state.useSpreadBuffer ? Math.max(atr * 0.35, spec.pipSize * 15) : 0;
+            const sl = isSell ? (entry + atr * 1.5 + spreadBuffer) : (entry - atr * 1.5 - spreadBuffer);
             const tp1 = isSell ? entry - atr * 2.25 : entry + atr * 2.25;
             const tp2 = isSell ? entry - atr * 3.5 : entry + atr * 3.5;
 
@@ -1131,7 +1227,8 @@
                 sl,
                 tp1,
                 tp2,
-                decimals: dec
+                decimals: dec,
+                adjustedCandles
             };
 
             // Update Hero Card UI
@@ -1167,7 +1264,7 @@
             document.getElementById('inputCalcSL').value = sl.toFixed(dec);
             recalculateLotOnly();
 
-            drawCandlestickChart(candles, ema20Series, ema50Series, { entry, sl, tp1, decimals: dec });
+            drawCandlestickChart(adjustedCandles, ema20Series, ema50Series, { entry, sl, tp1, decimals: dec });
         }
 
         function updateHeroSignalUI(d) {
@@ -1356,10 +1453,11 @@
         }
 
         window.addEventListener('resize', () => {
-            if (state.latestCandles.length > 0 && state.latestPlan) {
-                const closes = state.latestCandles.map(c => c.close);
+            if (state.latestPlan && state.latestPlan.adjustedCandles) {
+                const adj = state.latestPlan.adjustedCandles;
+                const closes = adj.map(c => c.close);
                 drawCandlestickChart(
-                    state.latestCandles,
+                    adj,
                     calcEMASeries(closes, 20),
                     calcEMASeries(closes, 50),
                     state.latestPlan
@@ -1517,6 +1615,9 @@
             if (savedRisk) document.getElementById('inputRiskPercent').value = savedRisk;
             if (savedKey) document.getElementById('inputTwelveApiKey').value = savedKey;
 
+            document.getElementById('toggleSpreadBuffer').checked = state.useSpreadBuffer;
+            syncOffsetInputForActivePair();
+
             setTimeframe(state.timeframe);
             setAccountType(state.accountType);
             switchSourceMode(state.sourceMode);
@@ -1526,3 +1627,4 @@
     </script>
 </body>
 </html>
+```
