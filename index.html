@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -74,530 +73,537 @@
         .is-spinning {
             animation: spinIcon 0.65s linear infinite;
         }
+        @keyframes beaconPulseBuy {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+        }
+        @keyframes beaconPulseSell {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+            50% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
+        }
+        .beacon-pulse-buy {
+            animation: beaconPulseBuy 1.7s infinite;
+        }
+        .beacon-pulse-sell {
+            animation: beaconPulseSell 1.7s infinite;
+        }
+        @media (min-width: 1024px) {
+            body.desktop-locked {
+                height: 100vh;
+                overflow: hidden;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased pb-28 selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="desktop-locked min-h-screen flex flex-col font-sans antialiased pb-20 lg:pb-0 selection:bg-emerald-500/30 selection:text-emerald-200">
 
     <!-- =====================================================================
-         1. STICKY HEADER & STATUS BAR
+         1. COMPACT WIDESCREEN TOP HEADER (52px ON LAPTOP)
     ===================================================================== -->
-    <header class="sticky top-0 z-20 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- Brand & Connection Status -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+    <header class="sticky top-0 z-20 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800 shrink-0">
+        <div class="max-w-[1920px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between gap-2">
+            <!-- Brand, Connection Status & WIB Session -->
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/20">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">AI Scalping Pro &amp; Market Execution</h1>
-                    <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-white truncate">AI Scalping Pro &amp; Market Execution</h1>
+                        <button type="button" id="btnMasterAutoPilot" onclick="window.activateAllFeatures(true)" title="Klik untuk memastikan seluruh fitur otomasi aktif penuh" class="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 transition shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>AUTO-PILOT SEMUA AKTIF</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
                         <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                         <span id="statusLabel" class="font-mono font-bold text-emerald-400 truncate">Online (Binance)</span>
                         <span class="text-slate-600">•</span>
                         <span id="wibClockText" class="font-mono font-bold text-cyan-400 shrink-0">--:-- WIB</span>
+                        <span id="headerSessionBadge" class="hidden md:inline-block font-mono text-[10px] text-slate-300 truncate">• Sesi Aktif</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Actions: Timer, Manual Refresh, Help Modal -->
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="text-right hidden sm:block mr-1">
-                    <div id="desktopUpdateTime" class="text-[11px] font-mono text-slate-300">Update: --:--:--</div>
-                    <div id="desktopTimerText" class="text-[10px] font-mono text-emerald-400">Refresh: 10s</div>
+            <!-- Right Controls: Offset MT5, Sound Mute/Unmute, Timer, History, Refresh, Help -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Inline MT5 Offset Pill (Desktop & Tablet) -->
+                <div class="hidden xl:flex items-center gap-1 bg-cardbg border border-slate-700/80 rounded-lg px-2 py-1" title="Koreksi selisih harga MT5 Anda">
+                    <span class="text-[10px] font-mono text-slate-400">Offset:</span>
+                    <button type="button" onclick="window.setPresetOffset(-2.0)" class="h-5 px-1 rounded bg-cardalt hover:bg-slate-700 text-[9px] font-mono text-slate-300">-2.0</button>
+                    <button type="button" onclick="window.setPresetOffset(-1.5)" class="h-5 px-1 rounded bg-cardalt hover:bg-slate-700 text-[9px] font-mono text-slate-300">-1.5</button>
+                    <input type="number" id="inputBrokerOffsetHeader" value="0" step="any" oninput="window.syncOffsetFromHeader()" class="w-12 bg-transparent text-center font-mono text-xs font-bold text-cyan-300 focus:outline-none">
+                    <button type="button" onclick="window.setPresetOffset(1.5)" class="h-5 px-1 rounded bg-cardalt hover:bg-slate-700 text-[9px] font-mono text-slate-300">+1.5</button>
+                    <button type="button" onclick="window.setPresetOffset(2.0)" class="h-5 px-1 rounded bg-cardalt hover:bg-slate-700 text-[9px] font-mono text-slate-300">+2.0</button>
                 </div>
 
-                <button type="button" onclick="window.triggerManualRefresh()" class="min-h-[42px] px-3 py-2 rounded-xl bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold text-white flex items-center gap-1.5 transition">
-                    <svg id="refreshSvgIcon" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                <!-- Sound Alert Mute/Unmute Toggle -->
+                <button type="button" id="btnSoundToggle" onclick="window.toggleSoundAlert()" title="Suara Alert Sinyal Eksekusi Langsung" class="h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/45 text-[11px] font-bold text-emerald-300 flex items-center gap-1 transition">
+                    <svg id="soundOnIcon" class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
                     </svg>
-                    <span>Refresh</span>
+                    <svg id="soundOffIcon" class="hidden w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                    <span id="soundStatusLabel" class="hidden md:inline font-mono text-[10px]">Suara ON</span>
                 </button>
 
-                <button type="button" onclick="window.toggleHelpModal(true)" aria-label="Panduan Cepat" class="min-h-[42px] min-w-[42px] rounded-xl bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-sm font-extrabold text-cyan-400 flex items-center justify-center transition">
+                <!-- 8s Countdown Timer Badge -->
+                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cardbg border border-slate-800 text-[11px] font-mono">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="desktopUpdateTime" class="text-slate-400 hidden 2xl:inline">--:--:--</span>
+                    <span id="desktopTimerText" class="text-emerald-400 font-bold">8s</span>
+                </div>
+
+                <!-- History Modal Button -->
+                <button type="button" onclick="window.toggleHistoryModal(true)" class="h-8 px-2.5 rounded-lg bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 transition">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Riwayat</span>
+                    <span class="font-mono text-amber-300">(<span id="headerHistoryCount">0</span>)</span>
+                </button>
+
+                <!-- Refresh Button -->
+                <button type="button" onclick="window.triggerManualRefresh()" class="h-8 px-2.5 rounded-lg bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-[11px] font-bold text-white flex items-center gap-1 transition">
+                    <svg id="refreshSvgIcon" class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden sm:inline">Refresh</span>
+                </button>
+
+                <!-- Help Modal Button -->
+                <button type="button" onclick="window.toggleHelpModal(true)" aria-label="Panduan Cepat" class="h-8 w-8 rounded-lg bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-extrabold text-cyan-400 flex items-center justify-center transition">
                     ?
                 </button>
             </div>
         </div>
         <!-- Mobile Sub-bar -->
-        <div class="sm:hidden px-4 py-1.5 bg-[#0e1422] border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span id="mobileUpdateTime">Update: --:--:--</span>
-            <span id="mobileTimerText" class="text-emerald-400 font-bold">Auto-refresh: 10s</span>
+        <div class="sm:hidden px-3 py-1 bg-[#0e1422] border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+            <button type="button" onclick="window.activateAllFeatures(true)" class="text-emerald-400 font-bold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>AUTO-PILOT AKTIF</span>
+            </button>
+            <span id="mobileTimerText" class="text-emerald-400 font-bold">Auto: 8s</span>
         </div>
     </header>
 
     <!-- =====================================================================
-         MAIN WORKSPACE (3 SWITCHABLE VIEWS)
+         MAIN WORKSPACE:
+         - Desktop (>= 1024px): 3-Column Bento Grid (28% / 44% / 28%) fitting 100vh
+         - Tablet/Mobile (< 1024px): Stacked layout with bottom nav
     ===================================================================== -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 space-y-4">
+    <main class="flex-1 max-w-[1920px] w-full mx-auto px-3 pt-2.5 pb-2 lg:overflow-hidden flex flex-col">
 
-        <!-- =================================================================
-             VIEW 1: SINYAL & EKSEKUSI (MAIN DASHBOARD)
-        ================================================================== -->
-        <div id="pageSinyal" class="space-y-4">
+        <!-- VIEW 1: SINYAL & EKSEKUSI (3-COLUMN BENTO ON DESKTOP) -->
+        <div id="pageSinyal" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:min-h-0">
 
-            <!-- SECTION 1: SUMBER DATA PASAR (3 EXPLICIT CLICKABLE TABS) -->
-            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-4 relative z-10">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Sumber Data Pasar</h2>
-                        <p class="text-[11px] text-slate-400">Pilih sumber harga live atau mode simulasi offline</p>
-                    </div>
-                    <span id="activeEndpointBadge" class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">
-                        Sumber: Auto Live Binance
-                    </span>
-                </div>
+            <!-- =============================================================
+                 COLUMN 1 (LEFT — 3/12 COLS ~28%): DATA SOURCE, PAIR, TF, INDICATORS
+            ============================================================== -->
+            <div class="lg:col-span-3 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pr-0 lg:pr-0.5">
 
-                <!-- 3 SOURCE TABS -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="tablist">
-                    <!-- Tab 1: Binance Auto Live -->
-                    <button type="button" role="tab" id="tabSourceBinance" onclick="window.selectDataSource('binance')" class="min-h-[54px] p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-left transition flex flex-col justify-center">
-                        <div class="flex items-center justify-between w-full">
-                            <span class="text-xs sm:text-sm font-extrabold text-emerald-400">1. Auto Live (Gratis)</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Tanpa Key</span>
-                        </div>
-                        <span class="text-[11px] text-slate-300 mt-0.5">Emas Proxy (PAXG) &amp; Crypto</span>
-                    </button>
-
-                    <!-- Tab 2: Twelve Data (Forex & XAUUSD) -->
-                    <button type="button" role="tab" id="tabSourceTwelve" onclick="window.selectDataSource('twelvedata')" class="min-h-[54px] p-3 rounded-xl border border-slate-700 bg-cardalt hover:border-blue-500/60 text-left transition flex flex-col justify-center">
-                        <div class="flex items-center justify-between w-full">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-200">2. Twelve Data</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">API Key</span>
-                        </div>
-                        <span class="text-[11px] text-slate-400 mt-0.5">XAU/USD &amp; Forex Mayor</span>
-                    </button>
-
-                    <!-- Tab 3: Simulasi Offline -->
-                    <button type="button" role="tab" id="tabSourceSimulasi" onclick="window.selectDataSource('simulasi')" class="min-h-[54px] p-3 rounded-xl border border-slate-700 bg-cardalt hover:border-amber-500/60 text-left transition flex flex-col justify-center">
-                        <div class="flex items-center justify-between w-full">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-200">3. Simulasi Offline</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Demo</span>
-                        </div>
-                        <span class="text-[11px] text-slate-400 mt-0.5">Tanpa Internet / Testing</span>
-                    </button>
-                </div>
-
-                <!-- PANEL TAB 1: BINANCE / AUTO LIVE -->
-                <div id="panelSourceBinance" class="space-y-3 pt-2 border-t border-slate-800">
-                    <label class="block text-[11px] font-bold text-slate-400">Pilih Pasangan Aset (Multi-Server Anti-Blokir):</label>
-                    <div class="flex flex-wrap gap-2" id="binancePillsContainer">
-                        <button type="button" onclick="window.selectSymbol('PAXGUSDT')" data-sym="PAXGUSDT" class="sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition">PAXGUSDT (Emas)</button>
-                        <button type="button" onclick="window.selectSymbol('BTCUSDT')" data-sym="BTCUSDT" class="sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BTCUSDT</button>
-                        <button type="button" onclick="window.selectSymbol('ETHUSDT')" data-sym="ETHUSDT" class="sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">ETHUSDT</button>
-                        <button type="button" onclick="window.selectSymbol('SOLUSDT')" data-sym="SOLUSDT" class="sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">SOLUSDT</button>
-                        <button type="button" onclick="window.selectSymbol('XRPUSDT')" data-sym="XRPUSDT" class="sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">XRPUSDT</button>
-                        <button type="button" onclick="window.selectSymbol('BNBUSDT')" data-sym="BNBUSDT" class="sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BNBUSDT</button>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="inputCustomBinance" placeholder="Simbol custom Binance (misal: DOGEUSDT)" class="flex-1 min-h-[42px] bg-appbg border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-emerald-500">
-                        <button type="button" onclick="window.applyCustomSymbol('binance')" class="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-xs font-bold text-white transition">Muat Pair</button>
-                    </div>
-                </div>
-
-                <!-- PANEL TAB 2: TWELVE DATA (FOREX & XAUUSD) -->
-                <div id="panelSourceTwelve" class="hidden space-y-3 pt-2 border-t border-slate-800">
-                    <div class="space-y-1.5">
-                        <label class="block text-[11px] font-bold text-blue-300">API Key Twelve Data (Gratis dari twelvedata.com):</label>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="password" id="inputTwelveApiKey" placeholder="Tempel API Key Twelve Data di sini..." class="flex-1 min-h-[42px] bg-appbg border border-blue-500/40 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-blue-500">
-                            <div class="flex gap-2">
-                                <button type="button" onclick="window.saveAndLoadTwelveKey()" class="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-xs font-bold text-white transition">Simpan &amp; Muat</button>
-                                <button type="button" onclick="window.clearTwelveKey()" class="min-h-[42px] px-3 py-2 rounded-xl bg-appbg hover:bg-rose-950/50 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-400 transition">Hapus</button>
-                            </div>
-                        </div>
+                <!-- 1A. SUMBER DATA PASAR & PAIR -->
+                <section class="panel-card rounded-xl p-3 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between gap-1">
+                        <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-white">Sumber Data Pasar</h2>
+                        <span id="activeEndpointBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700 truncate max-w-[155px]">
+                            Auto Live Binance
+                        </span>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="block text-[11px] font-bold text-slate-400">Pilih Pair Forex / Gold:</label>
-                        <div class="flex flex-wrap gap-2" id="twelvePillsContainer">
-                            <button type="button" onclick="window.selectSymbol('XAU/USD')" data-sym="XAU/USD" class="sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/50 transition">XAU/USD (Gold)</button>
-                            <button type="button" onclick="window.selectSymbol('EUR/USD')" data-sym="EUR/USD" class="sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">EUR/USD</button>
-                            <button type="button" onclick="window.selectSymbol('GBP/USD')" data-sym="GBP/USD" class="sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">GBP/USD</button>
-                            <button type="button" onclick="window.selectSymbol('USD/JPY')" data-sym="USD/JPY" class="sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">USD/JPY</button>
-                            <button type="button" onclick="window.selectSymbol('GBP/JPY')" data-sym="GBP/JPY" class="sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">GBP/JPY</button>
-                        </div>
-                    </div>
+                    <!-- 3 Touch-Safe Source Tabs -->
+                    <div class="grid grid-cols-3 gap-1.5" role="tablist">
+                        <button type="button" role="tab" id="tabSourceBinance" onclick="window.selectDataSource('binance')" class="min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500/15 text-left transition flex flex-col justify-center">
+                            <span class="text-[11px] font-extrabold text-emerald-400 leading-tight">1. Live Gratis</span>
+                            <span class="text-[9px] text-slate-300 truncate">PAXG &amp; Crypto</span>
+                        </button>
 
-                    <div class="flex gap-2">
-                        <input type="text" id="inputCustomTwelve" placeholder="Pair custom (misal: XAG/USD atau AUD/USD)" class="flex-1 min-h-[42px] bg-appbg border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-blue-500">
-                        <button type="button" onclick="window.applyCustomSymbol('twelvedata')" class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-xs font-bold text-white transition">Muat Pair</button>
-                    </div>
-                </div>
+                        <button type="button" role="tab" id="tabSourceTwelve" onclick="window.selectDataSource('twelvedata')" class="min-h-[44px] px-2 py-1.5 rounded-lg border border-slate-700 bg-cardalt hover:border-blue-500/60 text-left transition flex flex-col justify-center">
+                            <span class="text-[11px] font-extrabold text-slate-200 leading-tight">2. TwelveData</span>
+                            <span class="text-[9px] text-slate-400 truncate">XAU &amp; Forex</span>
+                        </button>
 
-                <!-- PANEL TAB 3: SIMULASI OFFLINE -->
-                <div id="panelSourceSimulasi" class="hidden space-y-3 pt-2 border-t border-slate-800">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="text-[11px] font-bold text-amber-300">Pilih Aset Simulasi Offline (Live Tick Generator):</label>
-                        <button type="button" onclick="window.regenerateSimulationScenario()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-xs font-bold text-white transition">
-                            Generate Skenario Baru
+                        <button type="button" role="tab" id="tabSourceSimulasi" onclick="window.selectDataSource('simulasi')" class="min-h-[44px] px-2 py-1.5 rounded-lg border border-slate-700 bg-cardalt hover:border-amber-500/60 text-left transition flex flex-col justify-center">
+                            <span class="text-[11px] font-extrabold text-slate-200 leading-tight">3. Simulasi</span>
+                            <span class="text-[9px] text-slate-400 truncate">Mode Offline</span>
                         </button>
                     </div>
-                    <div class="flex flex-wrap gap-2" id="simPillsContainer">
-                        <button type="button" onclick="window.selectSymbol('XAUUSD')" data-sym="XAUUSD" class="sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/50 transition">XAUUSD</button>
-                        <button type="button" onclick="window.selectSymbol('EURUSD')" data-sym="EURUSD" class="sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">EURUSD</button>
-                        <button type="button" onclick="window.selectSymbol('GBPUSD')" data-sym="GBPUSD" class="sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">GBPUSD</button>
-                        <button type="button" onclick="window.selectSymbol('USDJPY')" data-sym="USDJPY" class="sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">USDJPY</button>
-                        <button type="button" onclick="window.selectSymbol('BTCUSD')" data-sym="BTCUSD" class="sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BTCUSD</button>
-                    </div>
-                </div>
 
-                <!-- Connection / Fallback Warning Alert -->
-                <div id="networkAlertBox" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2">
-                    <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                    </svg>
-                    <span id="networkAlertText">Pemberitahuan koneksi.</span>
-                </div>
-            </section>
-
-            <!-- SECTION 2: TIMEFRAME & KOREKSI HARGA BROKER MT5 (OFFSET) -->
-            <section class="panel-card rounded-2xl p-4 space-y-3.5">
-                <!-- Timeframe Row -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-slate-300">Timeframe Scalping:</span>
-                    <div class="grid grid-cols-5 gap-1.5 bg-appbg p-1 rounded-xl border border-slate-800 sm:w-80">
-                        <button type="button" onclick="window.selectTimeframe('1m')" data-tf="1m" class="tf-btn min-h-[38px] rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">1m</button>
-                        <button type="button" onclick="window.selectTimeframe('5m')" data-tf="5m" class="tf-btn min-h-[38px] rounded-lg text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition">5m</button>
-                        <button type="button" onclick="window.selectTimeframe('15m')" data-tf="15m" class="tf-btn min-h-[38px] rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">15m</button>
-                        <button type="button" onclick="window.selectTimeframe('1h')" data-tf="1h" class="tf-btn min-h-[38px] rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">1h</button>
-                        <button type="button" onclick="window.selectTimeframe('4h')" data-tf="4h" class="tf-btn min-h-[38px] rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition">4h</button>
-                    </div>
-                </div>
-
-                <!-- MT5 Offset & Safe SL Buffer -->
-                <div class="pt-3 border-t border-slate-800 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-white">Koreksi Harga MT5 (Offset)</span>
-                            <span id="badgeOffsetActive" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">0.00</span>
+                    <!-- PANEL TAB 1: BINANCE -->
+                    <div id="panelSourceBinance" class="space-y-2 pt-1.5 border-t border-slate-800">
+                        <div class="grid grid-cols-3 gap-1.5" id="binancePillsContainer">
+                            <button type="button" onclick="window.selectSymbol('PAXGUSDT')" data-sym="PAXGUSDT" class="sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition truncate">PAXG (Gold)</button>
+                            <button type="button" onclick="window.selectSymbol('BTCUSDT')" data-sym="BTCUSDT" class="sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BTCUSDT</button>
+                            <button type="button" onclick="window.selectSymbol('ETHUSDT')" data-sym="ETHUSDT" class="sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">ETHUSDT</button>
+                            <button type="button" onclick="window.selectSymbol('SOLUSDT')" data-sym="SOLUSDT" class="sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">SOLUSDT</button>
+                            <button type="button" onclick="window.selectSymbol('XRPUSDT')" data-sym="XRPUSDT" class="sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">XRPUSDT</button>
+                            <button type="button" onclick="window.selectSymbol('BNBUSDT')" data-sym="BNBUSDT" class="sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BNBUSDT</button>
                         </div>
-                        <label class="inline-flex items-center gap-2 cursor-pointer min-h-[36px]">
-                            <input type="checkbox" id="checkSafeSlBuffer" onchange="window.onOffsetOrBufferUpdate()" class="w-4 h-4 rounded accent-emerald-500 bg-appbg border-slate-700">
-                            <span class="text-xs font-semibold text-slate-300">Buffer SL Aman (+2.0 poin)</span>
-                        </label>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <div class="flex items-center bg-appbg border border-slate-700 rounded-xl p-1 sm:w-44">
-                            <button type="button" onclick="window.stepOffset(-0.5)" class="min-h-[36px] px-3 rounded-lg bg-cardalt hover:bg-slate-700 text-xs font-mono font-bold text-white">-</button>
-                            <input type="number" id="inputBrokerOffset" value="0" step="any" oninput="window.onOffsetOrBufferUpdate()" class="w-full bg-transparent text-center font-mono text-sm font-bold text-cyan-300 focus:outline-none">
-                            <button type="button" onclick="window.stepOffset(0.5)" class="min-h-[36px] px-3 rounded-lg bg-cardalt hover:bg-slate-700 text-xs font-mono font-bold text-white">+</button>
-                        </div>
-                        <div class="grid grid-cols-7 gap-1 flex-1">
-                            <button type="button" onclick="window.setPresetOffset(-2.0)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300">-2.0</button>
-                            <button type="button" onclick="window.setPresetOffset(-1.5)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300">-1.5</button>
-                            <button type="button" onclick="window.setPresetOffset(-1.0)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300">-1.0</button>
-                            <button type="button" onclick="window.setPresetOffset(0)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-slate-400">0</button>
-                            <button type="button" onclick="window.setPresetOffset(1.0)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300">+1.0</button>
-                            <button type="button" onclick="window.setPresetOffset(1.5)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300">+1.5</button>
-                            <button type="button" onclick="window.setPresetOffset(2.0)" class="min-h-[40px] rounded-xl bg-appbg hover:bg-slate-800 border border-slate-800 text-[11px] font-mono font-semibold text-slate-300">+2.0</button>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="inputCustomBinance" placeholder="Custom (DOGEUSDT)" class="flex-1 min-w-0 h-8 bg-appbg border border-slate-700 rounded-lg px-2.5 text-[11px] font-mono uppercase text-white focus:outline-none focus:border-emerald-500">
+                            <button type="button" onclick="window.applyCustomSymbol('binance')" class="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-[11px] font-bold text-white transition shrink-0">Muat</button>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- SECTION 3: MODUL KELAYAKAN SCALPING REAL-TIME (PAS / TIDAK PAS) -->
-            <section id="scalpSuitabilityBanner" class="panel-card verdict-wait rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-800/80 pb-3">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-cyan-300">KELAYAKAN SCALPING</span>
-                            <span id="badgeStrategyMode" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/35">Trend Pullback Scalping</span>
+                    <!-- PANEL TAB 2: TWELVE DATA -->
+                    <div id="panelSourceTwelve" class="hidden space-y-2 pt-1.5 border-t border-slate-800">
+                        <div class="flex gap-1.5">
+                            <input type="password" id="inputTwelveApiKey" placeholder="Tempel API Key Twelve Data..." class="flex-1 min-w-0 h-8 bg-appbg border border-blue-500/40 rounded-lg px-2.5 text-[11px] font-mono text-white focus:outline-none focus:border-blue-500">
+                            <button type="button" onclick="window.saveAndLoadTwelveKey()" class="h-8 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-95 text-[11px] font-bold text-white transition shrink-0">Simpan</button>
+                            <button type="button" onclick="window.clearTwelveKey()" class="h-8 px-2 rounded-lg bg-appbg hover:bg-rose-950/50 border border-slate-700 text-[10px] font-semibold text-slate-300 hover:text-rose-400 transition shrink-0">✕</button>
                         </div>
-                        <h2 id="scalpVerdictTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-amber-400 mt-1">MEMERIKSA KONDISI PASAR...</h2>
-                    </div>
-                    <div class="bg-appbg/90 border border-slate-800 rounded-xl px-3.5 py-2 flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
-                        <span class="text-[10px] font-mono text-slate-400 uppercase">Skor Kelayakan</span>
-                        <span id="scalpVerdictScore" class="text-lg font-mono font-extrabold text-amber-400">-- / 100</span>
-                    </div>
-                </div>
-
-                <p id="scalpVerdictDesc" class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-appbg/80 p-3 rounded-xl border border-slate-800/90">
-                    Mengevaluasi sesi waktu WIB, volatilitas ATR terhadap spread, struktur EMA 9/21/50, dan jarak ke dinding Support/Resistance...
-                </p>
-
-                <!-- 4 Pillars Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-slate-400 block">1. Sesi Pasar (WIB)</span>
-                        <span id="pillarSessionTitle" class="text-xs font-bold text-white mt-0.5 block">--</span>
-                        <span id="pillarSessionSub" class="text-[10px] text-slate-400 block mt-0.5 truncate">--</span>
-                    </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-slate-400 block">2. Volatilitas ATR</span>
-                        <span id="pillarAtrTitle" class="text-xs font-bold text-white mt-0.5 block">--</span>
-                        <span id="pillarAtrSub" class="text-[10px] text-slate-400 block mt-0.5 truncate">--</span>
-                    </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-slate-400 block">3. Tren EMA 9/21/50</span>
-                        <span id="pillarEmaTitle" class="text-xs font-bold text-white mt-0.5 block">--</span>
-                        <span id="pillarEmaSub" class="text-[10px] text-slate-400 block mt-0.5 truncate">--</span>
-                    </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-slate-400 block">4. Ruang ke S/R</span>
-                        <span id="pillarSrTitle" class="text-xs font-bold text-white mt-0.5 block">--</span>
-                        <span id="pillarSrSub" class="text-[10px] text-slate-400 block mt-0.5 truncate">--</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION 4: SINYAL UTAMA, REKOMENDASI TARUHAN & ONE-TAP COPY LEVELS -->
-            <section id="mainSignalCard" class="panel-card verdict-wait rounded-2xl p-4 sm:p-5 space-y-4 transition-all">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="signalPairTfBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-800 text-white">PAXGUSDT • 5m</span>
-                            <span id="signalStrengthBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300">MENGANALISA</span>
+                        <div class="grid grid-cols-3 gap-1.5" id="twelvePillsContainer">
+                            <button type="button" onclick="window.selectSymbol('XAU/USD')" data-sym="XAU/USD" class="sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/50 transition">XAU/USD</button>
+                            <button type="button" onclick="window.selectSymbol('EUR/USD')" data-sym="EUR/USD" class="sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">EUR/USD</button>
+                            <button type="button" onclick="window.selectSymbol('GBP/USD')" data-sym="GBP/USD" class="sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">GBP/USD</button>
+                            <button type="button" onclick="window.selectSymbol('USD/JPY')" data-sym="USD/JPY" class="sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">USD/JPY</button>
+                            <button type="button" onclick="window.selectSymbol('GBP/JPY')" data-sym="GBP/JPY" class="sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">GBP/JPY</button>
                         </div>
-                        <h2 id="signalDirectionTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-amber-400 mt-1.5">MEMUAT SINYAL...</h2>
-                    </div>
-
-                    <div class="bg-appbg/90 border border-slate-800 rounded-xl p-3 sm:min-w-[190px]">
-                        <div class="flex items-center justify-between text-xs mb-1">
-                            <span class="text-slate-400">Probabilitas</span>
-                            <span id="signalConfText" class="font-mono font-extrabold text-amber-400">--%</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="signalConfBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 50%"></div>
-                        </div>
-                        <div class="flex items-center justify-between text-xs mt-2 pt-1.5 border-t border-slate-800/80">
-                            <span class="text-slate-400">Harga Live:</span>
-                            <span id="signalLivePriceText" class="font-mono font-extrabold text-white">--</span>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="inputCustomTwelve" placeholder="Custom (XAG/USD)" class="flex-1 min-w-0 h-8 bg-appbg border border-slate-700 rounded-lg px-2.5 text-[11px] font-mono uppercase text-white focus:outline-none focus:border-blue-500">
+                            <button type="button" onclick="window.applyCustomSymbol('twelvedata')" class="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-95 text-[11px] font-bold text-white transition shrink-0">Muat</button>
                         </div>
                     </div>
-                </div>
 
-                <!-- Plain Indonesian Plan -->
-                <div class="bg-appbg/85 rounded-xl p-3.5 border border-slate-800 space-y-2">
+                    <!-- PANEL TAB 3: SIMULASI OFFLINE -->
+                    <div id="panelSourceSimulasi" class="hidden space-y-2 pt-1.5 border-t border-slate-800">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold text-amber-300">Aset Demo Offline:</span>
+                            <button type="button" onclick="window.regenerateSimulationScenario()" class="h-7 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 active:scale-95 text-[10px] font-bold text-white transition">Acak Skenario</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5" id="simPillsContainer">
+                            <button type="button" onclick="window.selectSymbol('XAUUSD')" data-sym="XAUUSD" class="sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/50 transition">XAUUSD</button>
+                            <button type="button" onclick="window.selectSymbol('EURUSD')" data-sym="EURUSD" class="sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">EURUSD</button>
+                            <button type="button" onclick="window.selectSymbol('GBPUSD')" data-sym="GBPUSD" class="sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">GBPUSD</button>
+                            <button type="button" onclick="window.selectSymbol('USDJPY')" data-sym="USDJPY" class="sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">USDJPY</button>
+                            <button type="button" onclick="window.selectSymbol('BTCUSD')" data-sym="BTCUSD" class="sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BTCUSD</button>
+                        </div>
+                    </div>
+
+                    <!-- Connection / Fallback Warning Alert -->
+                    <div id="networkAlertBox" class="hidden p-2 rounded-lg bg-amber-500/10 border border-amber-500/40 text-[10px] text-amber-200 flex items-start gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <span id="networkAlertText" class="leading-tight">Pemberitahuan koneksi.</span>
+                    </div>
+                </section>
+
+                <!-- 1B. TIMEFRAME & OFFSET BROKER MT5 -->
+                <section class="panel-card rounded-xl p-3 space-y-2 shrink-0">
                     <div class="flex items-center justify-between gap-2">
-                        <span id="signalPlanTitle" class="text-xs font-bold text-cyan-300">Rencana Eksekusi Scalping</span>
-                        <button type="button" onclick="window.logCurrentSignalToHistory()" class="min-h-[34px] px-3 py-1 rounded-lg bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-[11px] font-bold text-emerald-400 transition">
-                            + Simpan Sinyal
-                        </button>
-                    </div>
-                    <p id="signalPlanDesc" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                        Menunggu kalkulasi indikator selesai...
-                    </p>
-                </div>
-
-                <!-- REKOMENDASI TARUHAN SCALPING (LOT & PELURU) -->
-                <div class="bg-appbg/95 rounded-2xl p-3.5 sm:p-4 border border-cyan-500/35 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-                        <div>
-                            <span class="text-xs font-extrabold text-cyan-300 uppercase tracking-wide block">Rekomendasi Taruhan Scalping (Lot &amp; Peluru)</span>
-                            <span class="text-[11px] text-slate-400">Sinkron otomatis dengan jarak Stop Loss &amp; modal akun Anda</span>
-                        </div>
-                        <div class="flex items-center gap-1 bg-cardbg p-1 rounded-xl border border-slate-700">
-                            <button type="button" onclick="window.setAccountType('standard')" id="btnQuickStd" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white transition">Standard ($)</button>
-                            <button type="button" onclick="window.setAccountType('cent')" id="btnQuickCent" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">Cent (USC)</button>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Timeframe</span>
+                        <div class="grid grid-cols-5 gap-1 bg-appbg p-1 rounded-lg border border-slate-800 flex-1 max-w-[215px]">
+                            <button type="button" onclick="window.selectTimeframe('1m')" data-tf="1m" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">1m</button>
+                            <button type="button" onclick="window.selectTimeframe('5m')" data-tf="5m" class="tf-btn h-7 rounded text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition">5m</button>
+                            <button type="button" onclick="window.selectTimeframe('15m')" data-tf="15m" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">15m</button>
+                            <button type="button" onclick="window.selectTimeframe('1h')" data-tf="1h" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">1h</button>
+                            <button type="button" onclick="window.selectTimeframe('4h')" data-tf="4h" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">4h</button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                        <div class="sm:col-span-4">
-                            <label id="lblQuickModal" class="block text-[10px] font-mono text-slate-400 mb-1">Modal Akun ($ USD)</label>
-                            <input type="number" id="inputQuickModal" value="1000" min="1" step="any" oninput="window.syncBalanceFromQuick()" class="w-full min-h-[42px] bg-cardbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono font-extrabold text-white focus:outline-none focus:border-cyan-400">
+                    <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-300">Koreksi MT5: <strong id="badgeOffsetActive" class="font-mono text-cyan-400">0.00</strong></span>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                <input type="checkbox" id="checkSafeSlBuffer" checked onchange="window.onOffsetOrBufferUpdate()" class="w-3.5 h-3.5 rounded accent-emerald-500 bg-appbg border-slate-700">
+                                <span class="text-[10px] font-semibold text-emerald-300">Buffer SL Aman</span>
+                            </label>
                         </div>
-                        <div class="sm:col-span-8">
-                            <label class="block text-[10px] font-mono text-slate-400 mb-1">Profil Risiko per Transaksi</label>
-                            <div class="grid grid-cols-3 gap-1.5">
-                                <button type="button" onclick="window.setRiskProfile(1, 'safe')" id="btnRiskSafe" class="min-h-[44px] py-1.5 px-2 rounded-xl border border-slate-700 bg-cardbg text-left transition">
-                                    <span class="text-[11px] font-extrabold text-emerald-400 block">Aman (1%)</span>
-                                    <span class="text-[10px] text-slate-400 block">Konservatif</span>
-                                </button>
-                                <button type="button" onclick="window.setRiskProfile(2, 'std')" id="btnRiskStd" class="min-h-[44px] py-1.5 px-2 rounded-xl border border-cyan-500/60 bg-cyan-500/15 text-left transition">
-                                    <span class="text-[11px] font-extrabold text-cyan-300 block">Standar (2%)</span>
-                                    <span class="text-[10px] text-slate-300 block">Ideal Scalp</span>
-                                </button>
-                                <button type="button" onclick="window.setRiskProfile(4, 'agg')" id="btnRiskAgg" class="min-h-[44px] py-1.5 px-2 rounded-xl border border-slate-700 bg-cardbg text-left transition">
-                                    <span class="text-[11px] font-extrabold text-amber-400 block">Agresif (4%)</span>
-                                    <span class="text-[10px] text-slate-400 block">High Risk</span>
-                                </button>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="inputBrokerOffset" value="0" step="any" oninput="window.onOffsetOrBufferUpdate()" class="w-16 h-7 bg-appbg border border-slate-700 rounded-lg text-center font-mono text-xs font-bold text-cyan-300 focus:outline-none">
+                            <div class="grid grid-cols-5 gap-1 flex-1">
+                                <button type="button" onclick="window.setPresetOffset(-2.0)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">-2.0</button>
+                                <button type="button" onclick="window.setPresetOffset(-1.5)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">-1.5</button>
+                                <button type="button" onclick="window.setPresetOffset(0)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-slate-400">0</button>
+                                <button type="button" onclick="window.setPresetOffset(1.5)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">+1.5</button>
+                                <button type="button" onclick="window.setPresetOffset(2.0)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">+2.0</button>
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <div class="bg-cardbg p-2.5 rounded-xl border border-cyan-500/35">
-                            <span class="text-[10px] font-mono text-cyan-300 block">TARUHAN LOT PAS</span>
-                            <span id="quickLotValue" class="text-lg sm:text-xl font-mono font-extrabold text-white mt-0.5 block">0.01 Lot</span>
-                        </div>
-                        <div class="bg-rose-950/25 p-2.5 rounded-xl border border-rose-500/35">
-                            <span class="text-[10px] font-mono text-rose-400 block">MAKS RUGI (SL)</span>
-                            <span id="quickMaxLossValue" class="text-sm sm:text-base font-mono font-extrabold text-rose-400 mt-0.5 block">-$0.00</span>
-                        </div>
-                        <div class="bg-emerald-950/25 p-2.5 rounded-xl border border-emerald-500/35">
-                            <span class="text-[10px] font-mono text-emerald-400 block">EST. PROFIT TP1</span>
-                            <span id="quickTp1Value" class="text-sm sm:text-base font-mono font-extrabold text-emerald-400 mt-0.5 block">+$0.00</span>
-                        </div>
-                        <div class="bg-emerald-950/25 p-2.5 rounded-xl border border-emerald-500/35">
-                            <span class="text-[10px] font-mono text-emerald-400 block">EST. PROFIT TP2</span>
-                            <span id="quickTp2Value" class="text-sm sm:text-base font-mono font-extrabold text-emerald-400 mt-0.5 block">+$0.00</span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-cardbg/90 px-3 py-2 rounded-xl border border-slate-800 text-[11px]">
-                        <div class="text-slate-200">
-                            <span class="font-bold text-cyan-400">Aturan Peluru:</span>
-                            <span id="quickBulletRuleText">Gunakan 1 peluru utama 0.01 Lot.</span>
-                        </div>
-                        <span class="text-rose-300 font-semibold shrink-0">Stop jika kena SL (No Martingale)</span>
-                    </div>
-                </div>
-
-                <!-- ONE-TAP COPY LEVELS -->
-                <div class="space-y-2">
+                <!-- 1C. PANEL INDIKATOR TEKNIKAL LENGKAP -->
+                <section class="panel-card rounded-xl p-3 flex-1 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Level Harga MT5 (Ketuk Kotak untuk Copy)</span>
-                        <span id="signalRRBadge" class="text-xs font-mono font-bold text-emerald-400">R:R 1 : 1.50</span>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-white">Indikator Teknikal</span>
+                        <span id="badgeStrategyMode" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/35">Trend Pullback</span>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <button type="button" onclick="window.copyPriceElement('levelEntryVal', 'Area Entry')" class="min-h-[62px] bg-appbg hover:bg-slate-900 active:scale-95 p-3 rounded-xl border border-slate-800 hover:border-blue-500/50 text-left transition">
-                            <span id="levelEntryLabel" class="text-[10px] font-mono font-bold text-blue-400 block">AREA ENTRY</span>
-                            <span id="levelEntryVal" class="text-sm sm:text-base font-mono font-extrabold text-white mt-0.5 block">--</span>
-                        </button>
-                        <button type="button" onclick="window.copyPriceElement('levelSlVal', 'Stop Loss')" class="min-h-[62px] bg-rose-950/20 hover:bg-rose-950/35 active:scale-95 p-3 rounded-xl border border-rose-500/35 text-left transition">
-                            <span class="text-[10px] font-mono font-bold text-rose-400 block">STOP LOSS</span>
-                            <span id="levelSlVal" class="text-sm sm:text-base font-mono font-extrabold text-rose-400 mt-0.5 block">--</span>
-                        </button>
-                        <button type="button" onclick="window.copyPriceElement('levelTp1Val', 'Take Profit 1')" class="min-h-[62px] bg-emerald-950/20 hover:bg-emerald-950/35 active:scale-95 p-3 rounded-xl border border-emerald-500/35 text-left transition">
-                            <span class="text-[10px] font-mono font-bold text-emerald-400 block">TP 1 (SCALP)</span>
-                            <span id="levelTp1Val" class="text-sm sm:text-base font-mono font-extrabold text-emerald-400 mt-0.5 block">--</span>
-                        </button>
-                        <button type="button" onclick="window.copyPriceElement('levelTp2Val', 'Take Profit 2')" class="min-h-[62px] bg-emerald-950/20 hover:bg-emerald-950/35 active:scale-95 p-3 rounded-xl border border-emerald-500/35 text-left transition">
-                            <span class="text-[10px] font-mono font-bold text-emerald-400 block">TP 2 (RUNNER)</span>
-                            <span id="levelTp2Val" class="text-sm sm:text-base font-mono font-extrabold text-emerald-400 mt-0.5 block">--</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
 
-            <!-- SECTION 5: TIKET EKSEKUSI MT5 & PELACAK POSISI TERBUKA -->
-            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-white">Tiket Eksekusi MT5 (Market Langsung vs Limit Order)</h3>
-                        <p class="text-[11px] text-slate-400">Evaluasi jarak harga ke EMA 9/21 sebelum menekan Buy/Sell Market</p>
-                    </div>
-                    <span id="execTimingBadge" class="text-[11px] font-mono font-extrabold px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35">
-                        AMAN MARKET LANGSUNG
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div id="cardInstantMarket" class="bg-appbg p-3.5 rounded-xl border border-emerald-500/45 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-mono font-bold text-emerald-400">MARKET EXECUTION (LANGSUNG)</span>
-                            <span id="emaDistanceAtrLabel" class="text-[10px] font-mono text-slate-400">Jarak EMA: 0.12 ATR</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-cyan-400">EMA 9</span>
+                            <span id="indEma9" class="text-xs font-mono font-bold text-white">--</span>
                         </div>
-                        <p id="instantMarketAdvice" class="text-xs text-slate-200 leading-relaxed">
-                            Harga masih rapat dengan area EMA 9/21. Aman langsung klik eksekusi Market sekarang.
-                        </p>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-purple-400">EMA 21</span>
+                            <span id="indEma21" class="text-xs font-mono font-bold text-white">--</span>
+                        </div>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-amber-400">EMA 50</span>
+                            <span id="indEma50" class="text-xs font-mono font-bold text-white">--</span>
+                        </div>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-slate-400">RSI (14)</span>
+                            <span id="indRsi14" class="text-xs font-mono font-bold text-white">--</span>
+                        </div>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-slate-400">ATR (14)</span>
+                            <span id="indAtr14" class="text-xs font-mono font-bold text-white">--</span>
+                        </div>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-slate-400">Jarak EMA</span>
+                            <span id="emaDistanceAtrLabel" class="text-xs font-mono font-bold text-cyan-300">0.00 ATR</span>
+                        </div>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-emerald-400">Support</span>
+                            <span id="indSwingLow" class="text-[11px] font-mono font-bold text-emerald-300">--</span>
+                        </div>
+                        <div class="bg-appbg px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center justify-between">
+                            <span class="text-[10px] font-mono text-rose-400">Resist.</span>
+                            <span id="indSwingHigh" class="text-[11px] font-mono font-bold text-rose-300">--</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- =============================================================
+                 COLUMN 2 (CENTER — 5/12 COLS ~44%): KELAYAKAN + LIVE CHART + ONE-TAP LEVELS
+            ============================================================== -->
+            <div class="lg:col-span-5 flex flex-col gap-2.5 lg:min-h-0">
+
+                <!-- 2A. KELAYAKAN SCALPING & 4 PILAR EVALUASI -->
+                <section id="scalpSuitabilityBanner" class="panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="signalPairTfBadge" class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-slate-800 text-white">PAXGUSDT • 5m</span>
+                                <span id="scalpVerdictScore" class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-amber-400 border border-slate-700">Skor: --/100</span>
+                            </div>
+                            <h2 id="scalpVerdictTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-amber-400 mt-1 truncate">MEMERIKSA KELAYAKAN SCALPING...</h2>
+                        </div>
+                        <div class="text-right shrink-0 bg-appbg/90 px-3 py-1.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] font-mono text-slate-400 block">HARGA LIVE MT5</span>
+                            <span id="signalLivePriceText" class="text-base sm:text-xl font-mono font-extrabold text-white">--</span>
+                        </div>
                     </div>
 
-                    <div id="cardPendingLimit" class="bg-appbg p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-mono font-bold text-blue-400">PENDING ORDER (LIMIT)</span>
-                            <span id="limitOrderPriceTag" class="text-[10px] font-mono font-bold text-blue-300">@ --</span>
+                    <!-- 4 Pillars Row -->
+                    <div class="grid grid-cols-4 gap-1.5 text-[10px]">
+                        <div class="bg-appbg/90 px-2 py-1.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">Sesi WIB</span>
+                            <span id="pillarSessionTitle" class="font-bold text-white truncate block">--</span>
                         </div>
-                        <p id="pendingLimitAdvice" class="text-xs text-slate-300 leading-relaxed">
-                            Jika harga terlanjur menjauh (&gt; 0.35 ATR dari EMA), gunakan Buy/Sell Limit di area pantulan.
-                        </p>
+                        <div class="bg-appbg/90 px-2 py-1.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">ATR vs Spread</span>
+                            <span id="pillarAtrTitle" class="font-bold text-white truncate block">--</span>
+                        </div>
+                        <div class="bg-appbg/90 px-2 py-1.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">Tren EMA</span>
+                            <span id="pillarEmaTitle" class="font-bold text-white truncate block">--</span>
+                        </div>
+                        <div class="bg-appbg/90 px-2 py-1.5 rounded-lg border border-slate-800">
+                            <span class="text-slate-400 block">Ruang S/R</span>
+                            <span id="pillarSrTitle" class="font-bold text-white truncate block">--</span>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- SELL MARKET & BUY MARKET BUTTONS -->
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="window.openSimulatedOrder('SELL')" class="min-h-[78px] rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-[0.98] p-3.5 text-left shadow-lg shadow-rose-950/50 border border-rose-400/35 transition">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-rose-100">SELL MARKET LANGSUNG</span>
-                            <span id="sellBtnLotBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-950/60 text-rose-200">0.01 Lot</span>
-                        </div>
-                        <div id="sellBtnBidPrice" class="text-lg sm:text-2xl font-mono font-extrabold text-white mt-1">--</div>
-                        <div id="sellBtnSlTp" class="text-[10px] font-mono text-rose-100/90 mt-1 truncate">SL: -- | TP1: --</div>
-                    </button>
-
-                    <button type="button" onclick="window.openSimulatedOrder('BUY')" class="min-h-[78px] rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 active:scale-[0.98] p-3.5 text-left shadow-lg shadow-emerald-950/50 border border-emerald-400/35 transition">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-emerald-100">BUY MARKET LANGSUNG</span>
-                            <span id="buyBtnLotBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-200">0.01 Lot</span>
-                        </div>
-                        <div id="buyBtnAskPrice" class="text-lg sm:text-2xl font-mono font-extrabold text-white mt-1">--</div>
-                        <div id="buyBtnSlTp" class="text-[10px] font-mono text-emerald-100/90 mt-1 truncate">SL: -- | TP1: --</div>
-                    </button>
-                </div>
-
-                <!-- OPEN POSITION TRACKER -->
-                <div class="pt-3 border-t border-slate-800 space-y-2.5">
-                    <div class="flex items-center justify-between">
+                <!-- 2B. LIVE HTML5 CANVAS CANDLESTICK CHART -->
+                <section class="panel-card rounded-xl p-3 flex-1 min-h-[240px] lg:min-h-0 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2 shrink-0">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-white">Posisi Terbuka Aktif (Live Floating P/L)</span>
-                            <span id="openPosCountBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-400">0 Aktif</span>
+                            <span class="text-xs font-extrabold text-white">Grafik Candlestick Live</span>
+                            <span id="signalDirectionTitle" class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">MEMUAT...</span>
                         </div>
-                        <span id="openPosTotalFloating" class="text-xs font-mono font-extrabold text-slate-400">Floating: $0.00</span>
+                        <div class="flex items-center gap-2.5 text-[10px] font-mono">
+                            <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-0.5 bg-cyan-400 inline-block"></span>EMA9</span>
+                            <span class="flex items-center gap-1 text-purple-400"><span class="w-2 h-0.5 bg-purple-400 inline-block"></span>EMA21</span>
+                            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-0.5 bg-amber-400 inline-block"></span>EMA50</span>
+                        </div>
                     </div>
-                    <div id="openPositionsContainer" class="space-y-2"></div>
-                </div>
-            </section>
 
-            <!-- SECTION 6: HTML5 CANVAS CANDLESTICK CHART & INDICATORS -->
-            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-white">Grafik Candlestick &amp; Garis EMA Scalping</h3>
-                        <p class="text-[11px] text-slate-400">50 candle terakhir dengan overlay EMA 9, EMA 21, EMA 50, Entry, SL &amp; TP1</p>
+                    <div class="flex-1 w-full bg-appbg rounded-lg border border-slate-800 overflow-hidden relative min-h-[190px]">
+                        <canvas id="scalpCandlestickCanvas" class="w-full h-full block"></canvas>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
-                        <span class="flex items-center gap-1 text-pink-400"><span class="w-2.5 h-0.5 bg-pink-400 inline-block"></span>EMA 9</span>
-                        <span class="flex items-center gap-1 text-cyan-400"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>EMA 21</span>
-                        <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>EMA 50</span>
-                    </div>
-                </div>
+                </section>
 
-                <div class="w-full h-64 sm:h-72 bg-appbg rounded-xl border border-slate-800 overflow-hidden relative">
-                    <canvas id="scalpCandlestickCanvas" class="w-full h-full block"></canvas>
-                </div>
+                <!-- 2C. ONE-TAP COPY LEVEL HARGA MT5 -->
+                <section class="panel-card rounded-xl p-3 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Level Harga MT5 (Ketuk Kotak untuk Copy)</span>
+                        <div class="flex items-center gap-2">
+                            <span id="signalConfText" class="text-[11px] font-mono font-bold text-emerald-400">Prob: --%</span>
+                            <button type="button" onclick="window.logCurrentSignalToHistory()" class="px-2 py-0.5 rounded bg-cardalt hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-emerald-400 transition">
+                                + Simpan
+                            </button>
+                        </div>
+                    </div>
 
-                <!-- Technical Indicators Readout Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-pink-400 block">EMA 9</span>
-                        <span id="indEma9" class="text-xs font-mono font-bold text-white mt-0.5 block">--</span>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="window.copyPriceElement('levelEntryVal', 'Area Entry')" class="min-h-[54px] bg-appbg hover:bg-slate-900 active:scale-95 px-2.5 py-2 rounded-xl border border-slate-800 hover:border-blue-500/50 text-left transition">
+                            <span id="levelEntryLabel" class="text-[9px] font-mono font-bold text-blue-400 block truncate">AREA ENTRY</span>
+                            <span id="levelEntryVal" class="text-xs sm:text-sm font-mono font-extrabold text-white mt-0.5 block">--</span>
+                        </button>
+                        <button type="button" onclick="window.copyPriceElement('levelSlVal', 'Stop Loss')" class="min-h-[54px] bg-rose-950/20 hover:bg-rose-950/35 active:scale-95 px-2.5 py-2 rounded-xl border border-rose-500/35 text-left transition">
+                            <span id="levelSlLabel" class="text-[9px] font-mono font-bold text-rose-400 block truncate">SL + BUFFER</span>
+                            <span id="levelSlVal" class="text-xs sm:text-sm font-mono font-extrabold text-rose-400 mt-0.5 block">--</span>
+                        </button>
+                        <button type="button" onclick="window.copyPriceElement('levelTp1Val', 'Take Profit 1')" class="min-h-[54px] bg-emerald-950/20 hover:bg-emerald-950/35 active:scale-95 px-2.5 py-2 rounded-xl border border-emerald-500/35 text-left transition">
+                            <span class="text-[9px] font-mono font-bold text-emerald-400 block truncate">TP 1 (SCALP)</span>
+                            <span id="levelTp1Val" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400 mt-0.5 block">--</span>
+                        </button>
+                        <button type="button" onclick="window.copyPriceElement('levelTp2Val', 'Take Profit 2')" class="min-h-[54px] bg-emerald-950/20 hover:bg-emerald-950/35 active:scale-95 px-2.5 py-2 rounded-xl border border-emerald-500/35 text-left transition">
+                            <span class="text-[9px] font-mono font-bold text-emerald-400 block truncate">TP 2 (RUNNER)</span>
+                            <span id="levelTp2Val" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400 mt-0.5 block">--</span>
+                        </button>
                     </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-cyan-400 block">EMA 21</span>
-                        <span id="indEma21" class="text-xs font-mono font-bold text-white mt-0.5 block">--</span>
+                </section>
+            </div>
+
+            <!-- =============================================================
+                 COLUMN 3 (RIGHT — 4/12 COLS ~28%): INSTANT BEACON, STAKE & ORDER TICKET
+            ============================================================== -->
+            <div class="lg:col-span-4 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pl-0 lg:pl-0.5">
+
+                <!-- 3A. INSTANT EXECUTION SIGNAL BEACON (TANDA EKSEKUSI LANGSUNG BUY / SELL) -->
+                <section id="instantBeaconCard" class="panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="beaconPulseDot" class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+                            <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-slate-300">TANDA EKSEKUSI LANGSUNG</span>
+                        </div>
+                        <span id="execTimingBadge" class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            MENUNGGU SYARAT
+                        </span>
                     </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-amber-400 block">EMA 50</span>
-                        <span id="indEma50" class="text-xs font-mono font-bold text-white mt-0.5 block">--</span>
+
+                    <div id="beaconActionBox" class="p-2.5 rounded-xl bg-appbg/90 border border-amber-500/40 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div id="beaconHeadline" class="text-sm sm:text-base font-extrabold tracking-tight text-amber-400 leading-snug">
+                                TUNGGU KONFIRMASI / LIMIT
+                            </div>
+                            <p id="beaconReasonText" class="text-[11px] text-slate-300 leading-snug mt-0.5">
+                                Memeriksa jarak harga ke EMA 9/21 dan momentum candle...
+                            </p>
+                        </div>
+                        <div id="beaconIconBadge" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400 font-extrabold text-xs">
+                            WAIT
+                        </div>
                     </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-slate-400 block">RSI (14)</span>
-                        <span id="indRsi14" class="text-xs font-mono font-bold text-white mt-0.5 block">--</span>
+                </section>
+
+                <!-- 3B. REKOMENDASI TARUHAN SCALPING & PELURU (AUTO-SYNC) -->
+                <section class="panel-card rounded-xl p-3 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wide">Taruhan Scalping &amp; Peluru</span>
+                        <div class="flex items-center gap-1 bg-appbg p-0.5 rounded-lg border border-slate-700">
+                            <button type="button" onclick="window.setAccountType('standard')" id="btnQuickStd" class="h-6 px-2 rounded text-[10px] font-bold bg-blue-600 text-white transition">Std ($)</button>
+                            <button type="button" onclick="window.setAccountType('cent')" id="btnQuickCent" class="h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition">Cent (USC)</button>
+                        </div>
                     </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-slate-400 block">ATR (14)</span>
-                        <span id="indAtr14" class="text-xs font-mono font-bold text-white mt-0.5 block">--</span>
+
+                    <div class="grid grid-cols-12 gap-1.5 items-end">
+                        <div class="col-span-4">
+                            <label id="lblQuickModal" class="block text-[9px] font-mono text-slate-400 mb-0.5">Modal ($ USD)</label>
+                            <input type="number" id="inputQuickModal" value="1000" min="1" step="any" oninput="window.syncBalanceFromQuick()" class="w-full h-8 bg-appbg border border-slate-700 rounded-lg px-2 text-xs font-mono font-extrabold text-white focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div class="col-span-8 grid grid-cols-3 gap-1">
+                            <button type="button" onclick="window.setRiskProfile(1, 'safe')" id="btnRiskSafe" class="h-8 px-1.5 rounded-lg border border-slate-700 bg-appbg text-center transition">
+                                <span class="text-[10px] font-extrabold text-emerald-400 block leading-none">Aman 1%</span>
+                            </button>
+                            <button type="button" onclick="window.setRiskProfile(2, 'std')" id="btnRiskStd" class="h-8 px-1.5 rounded-lg border border-cyan-500/60 bg-cyan-500/15 text-center transition">
+                                <span class="text-[10px] font-extrabold text-cyan-300 block leading-none">Std 2%</span>
+                            </button>
+                            <button type="button" onclick="window.setRiskProfile(4, 'agg')" id="btnRiskAgg" class="h-8 px-1.5 rounded-lg border border-slate-700 bg-appbg text-center transition">
+                                <span class="text-[10px] font-extrabold text-amber-400 block leading-none">Agresif 4%</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-emerald-400 block">Support</span>
-                        <span id="indSwingLow" class="text-xs font-mono font-bold text-emerald-300 mt-0.5 block">--</span>
+
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <div class="bg-appbg p-2 rounded-lg border border-cyan-500/35">
+                            <span class="text-[9px] font-mono text-cyan-300 block">LOT PAS</span>
+                            <span id="quickLotValue" class="text-xs sm:text-sm font-mono font-extrabold text-white block">0.01 Lot</span>
+                        </div>
+                        <div class="bg-rose-950/25 p-2 rounded-lg border border-rose-500/35">
+                            <span class="text-[9px] font-mono text-rose-400 block">MAKS SL</span>
+                            <span id="quickMaxLossValue" class="text-xs font-mono font-extrabold text-rose-400 block">-$0.00</span>
+                        </div>
+                        <div class="bg-emerald-950/25 p-2 rounded-lg border border-emerald-500/35">
+                            <span class="text-[9px] font-mono text-emerald-400 block">EST TP1</span>
+                            <span id="quickTp1Value" class="text-xs font-mono font-extrabold text-emerald-400 block">+$0.00</span>
+                        </div>
+                        <div class="bg-emerald-950/25 p-2 rounded-lg border border-emerald-500/35">
+                            <span class="text-[9px] font-mono text-emerald-400 block">EST TP2</span>
+                            <span id="quickTp2Value" class="text-xs font-mono font-extrabold text-emerald-400 block">+$0.00</span>
+                        </div>
                     </div>
-                    <div class="bg-appbg p-2.5 rounded-xl border border-slate-800">
-                        <span class="text-[10px] font-mono text-rose-400 block">Resistance</span>
-                        <span id="indSwingHigh" class="text-xs font-mono font-bold text-rose-300 mt-0.5 block">--</span>
+
+                    <div class="bg-appbg/90 px-2.5 py-1.5 rounded-lg border border-slate-800 text-[10px] text-slate-300 flex items-center justify-between gap-2">
+                        <span id="quickBulletRuleText" class="truncate">Gunakan 1 peluru utama 0.01 Lot.</span>
+                        <span class="text-rose-400 font-bold shrink-0">No Martingale</span>
                     </div>
-                </div>
-            </section>
+                </section>
+
+                <!-- 3C. TIKET EKSEKUSI MT5 (SELL / BUY MARKET LANGSUNG) & POSISI AKTIF -->
+                <section class="panel-card rounded-xl p-3 flex-1 flex flex-col justify-between gap-2.5 min-h-0">
+                    <div class="space-y-2 shrink-0">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-white">Eksekusi Market Langsung MT5</span>
+                            <span id="limitOrderPriceTag" class="text-[10px] font-mono text-blue-300">Limit: @ --</span>
+                        </div>
+
+                        <!-- SELL & BUY INSTANT EXECUTION BUTTONS -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btnExecSellMarket" onclick="window.openSimulatedOrder('SELL')" class="min-h-[72px] rounded-xl bg-gradient-to-br from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-[0.98] p-2.5 text-left shadow-md border border-rose-400/35 transition relative overflow-hidden">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] font-mono font-extrabold text-rose-100">SELL MARKET LANGSUNG</span>
+                                    <span id="sellDirectTag" class="hidden text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-white text-rose-700 animate-pulse">SIAP SELL!</span>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-1 mt-0.5">
+                                    <div id="sellBtnBidPrice" class="text-base sm:text-lg font-mono font-extrabold text-white">--</div>
+                                    <span id="sellBtnLotBadge" class="text-[10px] font-mono font-bold text-rose-100">0.01 Lot</span>
+                                </div>
+                                <div id="sellBtnSlTp" class="text-[9px] font-mono text-rose-100/90 mt-0.5 truncate">SL: -- | TP1: --</div>
+                            </button>
+
+                            <button type="button" id="btnExecBuyMarket" onclick="window.openSimulatedOrder('BUY')" class="min-h-[72px] rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 active:scale-[0.98] p-2.5 text-left shadow-md border border-emerald-400/35 transition relative overflow-hidden">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] font-mono font-extrabold text-emerald-100">BUY MARKET LANGSUNG</span>
+                                    <span id="buyDirectTag" class="hidden text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-white text-emerald-700 animate-pulse">SIAP BUY!</span>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-1 mt-0.5">
+                                    <div id="buyBtnAskPrice" class="text-base sm:text-lg font-mono font-extrabold text-white">--</div>
+                                    <span id="buyBtnLotBadge" class="text-[10px] font-mono font-bold text-emerald-100">0.01 Lot</span>
+                                </div>
+                                <div id="buyBtnSlTp" class="text-[9px] font-mono text-emerald-100/90 mt-0.5 truncate">SL: -- | TP1: --</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- OPEN POSITION TRACKER -->
+                    <div class="flex-1 flex flex-col min-h-[90px] pt-2 border-t border-slate-800">
+                        <div class="flex items-center justify-between mb-1.5 shrink-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-extrabold text-white">Posisi Terbuka</span>
+                                <span id="openPosCountBadge" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-cyan-400">0 Aktif</span>
+                            </div>
+                            <span id="openPosTotalFloating" class="text-[11px] font-mono font-extrabold text-slate-400">Floating: $0.00</span>
+                        </div>
+                        <div id="openPositionsContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-0.5"></div>
+                    </div>
+                </section>
+            </div>
         </div>
 
         <!-- =================================================================
-             VIEW 2: KALKULATOR LOT STANDALONE
+             VIEW 2: KALKULATOR LOT STANDALONE (TABLET/MOBILE VIEW)
         ================================================================== -->
-        <div id="pageKalkulator" class="hidden space-y-4">
+        <div id="pageKalkulator" class="hidden max-w-2xl mx-auto w-full space-y-4 py-2">
             <section class="panel-card rounded-2xl p-4 sm:p-6 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                     <div>
@@ -660,14 +666,14 @@
         </div>
 
         <!-- =================================================================
-             VIEW 3: RIWAYAT & PANDUAN
+             VIEW 3: RIWAYAT & PANDUAN (TABLET/MOBILE VIEW)
         ================================================================== -->
-        <div id="pageRiwayat" class="hidden space-y-4">
+        <div id="pageRiwayat" class="hidden max-w-2xl mx-auto w-full space-y-4 py-2">
             <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-extrabold text-white">Riwayat Sinyal &amp; Transaksi</h2>
-                        <p class="text-xs text-slate-400">Catatan sinyal tersimpan &amp; posisi yang sudah ditutup</p>
+                        <p class="text-xs text-slate-400">Catatan otomatis sinyal kuat &amp; posisi yang sudah ditutup</p>
                     </div>
                     <button type="button" onclick="window.clearAllHistory()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-cardalt hover:bg-rose-950/50 border border-slate-700 text-xs font-bold text-rose-400 transition">
                         Hapus Riwayat
@@ -680,8 +686,8 @@
                 <h2 class="text-base font-extrabold text-white">Panduan Singkat Scalping Pro</h2>
                 <div class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
                     <div class="p-3.5 rounded-xl bg-appbg border border-slate-800">
-                        <strong class="text-emerald-400 block mb-1">1. Memilih Sumber Data Pasar</strong>
-                        <p>Gunakan <strong>Tab 1 (Auto Live Gratis)</strong> untuk memantau PAXGUSDT (Emas Spot 24/7) dan kripto tanpa perlu API Key. Gunakan <strong>Tab 2 (Twelve Data)</strong> untuk XAU/USD dan Forex dengan menempelkan API Key gratis Anda, atau <strong>Tab 3 (Simulasi Offline)</strong> saat sedang tidak ada koneksi internet.</p>
+                        <strong class="text-emerald-400 block mb-1">1. Mode Auto-Pilot Penuh (Aktifkan Semua)</strong>
+                        <p>Seluruh otomasi telah diaktifkan otomatis: pembaruan harga <strong>8 detik</strong>, sinkronisasi lot langsung, <strong>Buffer SL Aman</strong>, peringatan suara lembut saat muncul sinyal <strong>EKSEKUSI BUY/SELL MARKET SEKARANG!</strong>, serta pencatatan riwayat otomatis.</p>
                     </div>
                     <div class="p-3.5 rounded-xl bg-appbg border border-slate-800">
                         <strong class="text-cyan-400 block mb-1">2. Aturan Jam Sesi WIB &amp; Kelayakan Scalping</strong>
@@ -689,7 +695,7 @@
                     </div>
                     <div class="p-3.5 rounded-xl bg-appbg border border-slate-800">
                         <strong class="text-amber-400 block mb-1">3. Market Langsung vs Limit Order</strong>
-                        <p>Jika harga masih dekat dengan EMA 9/21 (&le; 0.35 ATR), Anda bisa menekan <strong>BUY/SELL MARKET LANGSUNG</strong>. Jika harga sudah menjauh, tunggu pantulan dengan memasang Pending Limit di area Entry.</p>
+                        <p>Jika harga masih dekat dengan EMA 9/21 (&le; 0.35 ATR), kotak <strong>Tanda Eksekusi Langsung</strong> berkedip hijau/merah—Anda bisa langsung menekan <strong>BUY/SELL MARKET LANGSUNG</strong>.</p>
                     </div>
                 </div>
             </section>
@@ -698,9 +704,9 @@
     </main>
 
     <!-- =====================================================================
-         BOTTOM NAVIGATION BAR (3 VIEWS)
+         BOTTOM NAVIGATION BAR (MOBILE & TABLET ONLY < 1024px)
     ===================================================================== -->
-    <nav class="fixed bottom-0 inset-x-0 z-20 bg-[#090d16]/95 backdrop-blur-md border-t border-slate-800 px-3 py-2">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[#090d16]/95 backdrop-blur-md border-t border-slate-800 px-3 py-1.5">
         <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
             <button type="button" onclick="window.switchMainView('Sinyal')" id="navTabSinyal" class="min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -726,38 +732,56 @@
     </nav>
 
     <!-- =====================================================================
+         HISTORY DRAWER MODAL
+    ===================================================================== -->
+    <div id="historyModalBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="panel-card rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[82vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 shrink-0">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">Riwayat Sinyal &amp; Transaksi</h3>
+                    <p class="text-[11px] text-slate-400">Catatan otomatis sinyal eksekusi langsung &amp; posisi tertutup</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.clearAllHistory()" class="h-8 px-3 rounded-lg bg-cardalt hover:bg-rose-950/50 border border-slate-700 text-xs font-bold text-rose-400 transition">Hapus Semua</button>
+                    <button type="button" onclick="window.toggleHistoryModal(false)" class="h-8 w-8 rounded-lg bg-cardalt text-slate-300 hover:text-white font-bold">✕</button>
+                </div>
+            </div>
+            <div id="desktopHistoryModalList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
          HELP MODAL (?)
     ===================================================================== -->
     <div id="helpModalBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="panel-card rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                <h3 class="text-base font-extrabold text-white">Cara Pakai Cepat (MT5 Scalping)</h3>
+                <h3 class="text-base font-extrabold text-white">Panduan Auto-Pilot Scalping MT5</h3>
                 <button type="button" onclick="window.toggleHelpModal(false)" class="min-h-[36px] min-w-[36px] rounded-lg bg-cardalt text-slate-300 hover:text-white font-bold">✕</button>
             </div>
             <ol class="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
-                <li>Pilih <strong>Sumber Data Pasar</strong>: klik <em>Auto Live (Gratis)</em> untuk Emas Proxy (PAXGUSDT) &amp; Kripto, <em>Twelve Data</em> untuk XAU/USD &amp; Forex, atau <em>Simulasi Offline</em>.</li>
-                <li>Sesuaikan <strong>Koreksi Harga MT5 (Offset)</strong> jika ada selisih 1–3 poin dengan harga di broker MT5 Anda.</li>
-                <li>Periksa kotak <strong>Kelayakan Scalping</strong> (pastikan bukan jam Rollover 03.00–06.30 WIB).</li>
-                <li>Lihat <strong>Taruhan Lot Pas</strong> dan ketuk kotak harga <strong>Entry, SL, TP1, TP2</strong> untuk langsung menyalinnya ke MT5.</li>
+                <li><strong>Auto-Pilot Semua Aktif:</strong> Pembaruan grafik &amp; indikator berjalan otomatis setiap <strong>8 detik</strong>, Buffer SL Aman aktif otomatis, lot tersinkron otomatis, dan alarm suara lembut berbunyi saat muncul peluang eksekusi langsung.</li>
+                <li><strong>Sumber Data Pasar:</strong> Gunakan <em>1. Live Gratis (Binance)</em> untuk Emas Proxy (PAXGUSDT) &amp; Kripto, <em>2. Twelve Data</em> untuk XAU/USD &amp; Forex, atau <em>3. Simulasi Offline</em>.</li>
+                <li><strong>Tanda Eksekusi Langsung:</strong> Saat muncul sinyal hijau <strong>EKSEKUSI BUY MARKET SEKARANG!</strong> atau merah <strong>EKSEKUSI SELL MARKET SEKARANG!</strong>, segera tekan tombol eksekusi atau salin level SL/TP1 ke MT5 Anda.</li>
             </ol>
             <button type="button" onclick="window.toggleHelpModal(false)" class="w-full min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">Mengerti, Tutup</button>
         </div>
     </div>
 
     <!-- TOAST FEEDBACK -->
-    <div id="toastBanner" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/50 text-xs font-bold text-white shadow-2xl">
+    <div id="toastBanner" class="hidden fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-emerald-500/50 text-xs font-bold text-white shadow-2xl">
         <span id="toastText">Berhasil!</span>
     </div>
 
     <!-- =====================================================================
-         APPLICATION JAVASCRIPT (CLEAN GLOBAL WINDOW HANDLERS + SAFE STORAGE)
+         APPLICATION JAVASCRIPT
     ===================================================================== -->
     <script>
         (function () {
             'use strict';
 
             // -----------------------------------------------------------------
-            // 1. SAFE STORAGE HELPER (FALLS BACK TO IN-MEMORY IF SANDBOXED)
+            // 1. SAFE STORAGE HELPER
             // -----------------------------------------------------------------
             const memoryStore = {};
             function storeGet(key, fallback) {
@@ -772,9 +796,7 @@
                 memoryStore[key] = String(value);
                 try {
                     window.localStorage.setItem(key, String(value));
-                } catch (e) {
-                    // Ignore storage quota / sandbox restrictions smoothly
-                }
+                } catch (e) {}
             }
             function storeRemove(key) {
                 delete memoryStore[key];
@@ -795,15 +817,17 @@
                 ACC_TYPE: 'scalp_pro_acc_type',
                 MODAL: 'scalp_pro_modal',
                 RISK_PCT: 'scalp_pro_risk_pct',
+                SOUND_ON: 'scalp_pro_sound_on',
                 HISTORY: 'scalp_pro_history',
                 OPEN_POS: 'scalp_pro_open_pos'
             };
 
             // -----------------------------------------------------------------
-            // 2. APPLICATION STATE
+            // 2. APPLICATION STATE (ALL AUTO-PILOT FEATURES ENABLED BY DEFAULT)
             // -----------------------------------------------------------------
+            const REFRESH_INTERVAL_SEC = 8;
             const state = {
-                source: 'binance', // 'binance' | 'twelvedata' | 'simulasi'
+                source: 'binance',
                 binanceSymbol: 'PAXGUSDT',
                 twelveSymbol: 'XAU/USD',
                 simSymbol: 'XAUUSD',
@@ -811,15 +835,18 @@
                 timeframe: '5m',
                 offsetsMap: {},
                 safeSlBuffer: true,
+                soundEnabled: true,
                 accType: 'standard',
                 modalBalance: 1000,
                 riskPct: 2,
-                countdown: 10,
+                countdown: REFRESH_INTERVAL_SEC,
                 timerId: null,
                 simTickId: null,
                 candles: [],
                 latestAnalysis: null,
-                openPositions: []
+                openPositions: [],
+                lastInstantState: 'NONE',
+                lastAutoLoggedKey: ''
             };
 
             function activeSymbol() {
@@ -848,12 +875,100 @@
                 if (s.includes('XRP') || s.includes('DOGE')) {
                     return { decimals: 4, pipSize: 0.0001, pipValStd: 1, basePrice: 0.6200, stepVol: 0.003 };
                 }
-                // Standard Forex (EUR/USD, GBP/USD, etc.)
                 return { decimals: 5, pipSize: 0.0001, pipValStd: 10, basePrice: 1.08500, stepVol: 0.00035 };
             }
 
             // -----------------------------------------------------------------
-            // 3. UI TOAST & MODAL HELPERS
+            // 3. WEB AUDIO API SOFT SIGNAL ALERT & MASTER AUTO-PILOT ACTIVATOR
+            // -----------------------------------------------------------------
+            let audioCtx = null;
+            function playSignalChime(type) {
+                if (!state.soundEnabled) return;
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    if (!audioCtx) audioCtx = new AudioContextClass();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+
+                    if (type === 'BUY') {
+                        osc.frequency.setValueAtTime(587.33, now); // D5
+                        osc.frequency.setValueAtTime(880.00, now + 0.12); // A5
+                    } else {
+                        osc.frequency.setValueAtTime(659.25, now); // E5
+                        osc.frequency.setValueAtTime(440.00, now + 0.12); // A4
+                    }
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.34);
+                } catch (e) {
+                    // Browser autoplay policy until first user click
+                }
+            }
+
+            function updateSoundButtonUI() {
+                const btn = document.getElementById('btnSoundToggle');
+                const onIcon = document.getElementById('soundOnIcon');
+                const offIcon = document.getElementById('soundOffIcon');
+                const lbl = document.getElementById('soundStatusLabel');
+                if (!btn) return;
+
+                if (state.soundEnabled) {
+                    btn.className = 'h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/45 text-[11px] font-bold text-emerald-300 flex items-center gap-1 transition';
+                    onIcon.classList.remove('hidden');
+                    offIcon.classList.add('hidden');
+                    lbl.textContent = 'Suara ON';
+                } else {
+                    btn.className = 'h-8 px-2.5 rounded-lg bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-[11px] font-bold text-slate-400 flex items-center gap-1 transition';
+                    onIcon.classList.add('hidden');
+                    offIcon.classList.remove('hidden');
+                    lbl.textContent = 'Suara OFF';
+                }
+            }
+
+            window.toggleSoundAlert = function () {
+                state.soundEnabled = !state.soundEnabled;
+                storeSet(STORAGE_KEYS.SOUND_ON, state.soundEnabled ? '1' : '0');
+                updateSoundButtonUI();
+                if (state.soundEnabled) {
+                    playSignalChime('BUY');
+                    showToast('Alert suara sinyal aktif!');
+                } else {
+                    showToast('Alert suara dimatikan (Mute).');
+                }
+            };
+
+            window.activateAllFeatures = function (notifyUser) {
+                state.safeSlBuffer = true;
+                state.soundEnabled = true;
+                state.countdown = REFRESH_INTERVAL_SEC;
+
+                storeSet(STORAGE_KEYS.SL_BUFFER, '1');
+                storeSet(STORAGE_KEYS.SOUND_ON, '1');
+
+                const chk = document.getElementById('checkSafeSlBuffer');
+                if (chk) chk.checked = true;
+
+                updateSoundButtonUI();
+                if (notifyUser) {
+                    playSignalChime('BUY');
+                    fetchMarketAndAnalyze();
+                    showToast('AUTO-PILOT SEMUA AKTIF: Refresh 8s, Buffer SL, Suara & Auto-Riwayat siap!');
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // 4. UI TOAST & MODAL HELPERS
             // -----------------------------------------------------------------
             let toastTimeout = null;
             function showToast(msg) {
@@ -865,14 +980,24 @@
                 if (toastTimeout) clearTimeout(toastTimeout);
                 toastTimeout = setTimeout(() => {
                     box.classList.add('hidden');
-                }, 2600);
+                }, 2800);
             }
 
             window.toggleHelpModal = function (open) {
                 const modal = document.getElementById('helpModalBackdrop');
                 if (!modal) return;
-                if (open) modal.classList.remove('hidden');
-                else modal.classList.add('hidden');
+                modal.classList.toggle('hidden', !open);
+            };
+
+            window.toggleHistoryModal = function (open) {
+                const modal = document.getElementById('historyModalBackdrop');
+                if (!modal) return;
+                if (open) {
+                    renderHistoryList();
+                    modal.classList.remove('hidden');
+                } else {
+                    modal.classList.add('hidden');
+                }
             };
 
             window.switchMainView = function (viewName) {
@@ -881,15 +1006,12 @@
                     const page = document.getElementById('page' + v);
                     const navBtn = document.getElementById('navTab' + v);
                     if (page) {
-                        if (v === viewName) page.classList.remove('hidden');
-                        else page.classList.add('hidden');
+                        page.classList.toggle('hidden', v !== viewName);
                     }
                     if (navBtn) {
-                        if (v === viewName) {
-                            navBtn.className = 'min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 transition';
-                        } else {
-                            navBtn.className = 'min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition';
-                        }
+                        navBtn.className = v === viewName
+                            ? 'min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 transition'
+                            : 'min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition';
                     }
                 });
                 if (viewName === 'Sinyal' && state.latestAnalysis) {
@@ -898,7 +1020,7 @@
             };
 
             // -----------------------------------------------------------------
-            // 4. SUMBER DATA PASAR TABS & SYMBOL SELECTION (100% RESPONSIVE)
+            // 5. SUMBER DATA PASAR TABS & SYMBOL SELECTION
             // -----------------------------------------------------------------
             window.selectDataSource = function (sourceKey) {
                 state.source = sourceKey;
@@ -912,28 +1034,28 @@
                 const panTlv = document.getElementById('panelSourceTwelve');
                 const panSim = document.getElementById('panelSourceSimulasi');
 
-                const inactiveTabClass = 'min-h-[54px] p-3 rounded-xl border border-slate-700 bg-cardalt hover:border-slate-500 text-left transition flex flex-col justify-center';
+                const inactiveTabClass = 'min-h-[44px] px-2 py-1.5 rounded-lg border border-slate-700 bg-cardalt hover:border-slate-500 text-left transition flex flex-col justify-center';
 
                 tabBin.className = sourceKey === 'binance'
-                    ? 'min-h-[54px] p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-left transition flex flex-col justify-center'
+                    ? 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500/15 text-left transition flex flex-col justify-center'
                     : inactiveTabClass;
                 tabBin.querySelector('span').className = sourceKey === 'binance'
-                    ? 'text-xs sm:text-sm font-extrabold text-emerald-400'
-                    : 'text-xs sm:text-sm font-extrabold text-slate-200';
+                    ? 'text-[11px] font-extrabold text-emerald-400 leading-tight'
+                    : 'text-[11px] font-extrabold text-slate-200 leading-tight';
 
                 tabTlv.className = sourceKey === 'twelvedata'
-                    ? 'min-h-[54px] p-3 rounded-xl border-2 border-blue-500 bg-blue-500/15 text-left transition flex flex-col justify-center'
+                    ? 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-blue-500 bg-blue-500/15 text-left transition flex flex-col justify-center'
                     : inactiveTabClass;
                 tabTlv.querySelector('span').className = sourceKey === 'twelvedata'
-                    ? 'text-xs sm:text-sm font-extrabold text-blue-400'
-                    : 'text-xs sm:text-sm font-extrabold text-slate-200';
+                    ? 'text-[11px] font-extrabold text-blue-400 leading-tight'
+                    : 'text-[11px] font-extrabold text-slate-200 leading-tight';
 
                 tabSim.className = sourceKey === 'simulasi'
-                    ? 'min-h-[54px] p-3 rounded-xl border-2 border-amber-500 bg-amber-500/15 text-left transition flex flex-col justify-center'
+                    ? 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-amber-500 bg-amber-500/15 text-left transition flex flex-col justify-center'
                     : inactiveTabClass;
                 tabSim.querySelector('span').className = sourceKey === 'simulasi'
-                    ? 'text-xs sm:text-sm font-extrabold text-amber-400'
-                    : 'text-xs sm:text-sm font-extrabold text-slate-200';
+                    ? 'text-[11px] font-extrabold text-amber-400 leading-tight'
+                    : 'text-[11px] font-extrabold text-slate-200 leading-tight';
 
                 panBin.classList.toggle('hidden', sourceKey !== 'binance');
                 panTlv.classList.toggle('hidden', sourceKey !== 'twelvedata');
@@ -948,20 +1070,20 @@
                 document.querySelectorAll('.sym-pill-binance').forEach(btn => {
                     const active = btn.getAttribute('data-sym') === state.binanceSymbol;
                     btn.className = active
-                        ? 'sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition'
-                        : 'sym-pill-binance min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+                        ? 'sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition truncate'
+                        : 'sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate';
                 });
                 document.querySelectorAll('.sym-pill-twelve').forEach(btn => {
                     const active = btn.getAttribute('data-sym') === state.twelveSymbol;
                     btn.className = active
-                        ? 'sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/50 transition'
-                        : 'sym-pill-twelve min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+                        ? 'sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/50 transition'
+                        : 'sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
                 });
                 document.querySelectorAll('.sym-pill-sim').forEach(btn => {
                     const active = btn.getAttribute('data-sym') === state.simSymbol;
                     btn.className = active
-                        ? 'sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/50 transition'
-                        : 'sym-pill-sim min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+                        ? 'sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/50 transition'
+                        : 'sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
                 });
             }
 
@@ -1029,27 +1151,42 @@
                 document.querySelectorAll('.tf-btn').forEach(btn => {
                     const active = btn.getAttribute('data-tf') === tf;
                     btn.className = active
-                        ? 'tf-btn min-h-[38px] rounded-lg text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition'
-                        : 'tf-btn min-h-[38px] rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition';
+                        ? 'tf-btn h-7 rounded text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition'
+                        : 'tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition';
                 });
                 fetchMarketAndAnalyze();
             };
 
             // -----------------------------------------------------------------
-            // 5. MT5 OFFSET & BUFFER CONTROLS
+            // 6. MT5 OFFSET & BUFFER CONTROLS
             // -----------------------------------------------------------------
             function syncOffsetControls() {
                 const sym = activeSymbol();
                 const savedVal = parseFloat(state.offsetsMap[sym]);
                 const val = Number.isFinite(savedVal) ? savedVal : 0;
-                document.getElementById('inputBrokerOffset').value = val;
+                const mainInp = document.getElementById('inputBrokerOffset');
+                const hdrInp = document.getElementById('inputBrokerOffsetHeader');
+                if (mainInp) mainInp.value = val;
+                if (hdrInp) hdrInp.value = val;
                 document.getElementById('badgeOffsetActive').textContent = (val >= 0 ? '+' : '') + val.toFixed(2);
                 document.getElementById('checkSafeSlBuffer').checked = state.safeSlBuffer;
             }
 
+            window.syncOffsetFromHeader = function () {
+                const hdrInp = document.getElementById('inputBrokerOffsetHeader');
+                const mainInp = document.getElementById('inputBrokerOffset');
+                if (hdrInp && mainInp) {
+                    mainInp.value = hdrInp.value;
+                    window.onOffsetOrBufferUpdate();
+                }
+            };
+
             window.onOffsetOrBufferUpdate = function () {
                 const sym = activeSymbol();
                 const val = parseFloat(document.getElementById('inputBrokerOffset').value) || 0;
+                const hdrInp = document.getElementById('inputBrokerOffsetHeader');
+                if (hdrInp) hdrInp.value = val;
+
                 state.offsetsMap[sym] = val;
                 storeSet(STORAGE_KEYS.OFFSETS, JSON.stringify(state.offsetsMap));
 
@@ -1060,13 +1197,6 @@
                 if (state.candles.length > 0) runTechnicalEngine(state.candles);
             };
 
-            window.stepOffset = function (delta) {
-                const inp = document.getElementById('inputBrokerOffset');
-                const cur = parseFloat(inp.value) || 0;
-                inp.value = (cur + delta).toFixed(2);
-                window.onOffsetOrBufferUpdate();
-            };
-
             window.setPresetOffset = function (val) {
                 document.getElementById('inputBrokerOffset').value = val;
                 window.onOffsetOrBufferUpdate();
@@ -1074,7 +1204,7 @@
             };
 
             // -----------------------------------------------------------------
-            // 6. MARKET DATA FETCHERS (MULTI-ENDPOINT FALLBACK & SIMULATION)
+            // 7. MARKET DATA FETCHERS (MULTI-ENDPOINT FALLBACK & SIMULATION)
             // -----------------------------------------------------------------
             function setNetworkAlert(msg) {
                 const box = document.getElementById('networkAlertBox');
@@ -1093,7 +1223,7 @@
                 const badge = document.getElementById('activeEndpointBadge');
 
                 lbl.textContent = labelText;
-                badge.textContent = `Sumber: ${labelText}`;
+                badge.textContent = labelText;
 
                 if (modeType === 'online') {
                     dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
@@ -1130,7 +1260,7 @@
                 for (let i = 0; i < endpoints.length; i++) {
                     try {
                         const url = `${endpoints[i]}?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=80`;
-                        const res = await fetchWithTimeout(url, 5000);
+                        const res = await fetchWithTimeout(url, 6000);
                         if (!res.ok) continue;
                         const data = await res.json();
                         if (Array.isArray(data) && data.length >= 30) {
@@ -1143,7 +1273,7 @@
                             }));
                         }
                     } catch (e) {
-                        // Try next fallback server
+                        // Try next endpoint
                     }
                 }
                 throw new Error('Semua server Binance tidak merespons');
@@ -1153,7 +1283,7 @@
                 const tfMap = { '1m': '1min', '5m': '5min', '15m': '15min', '1h': '1h', '4h': '4h' };
                 const interval = tfMap[tf] || '5min';
                 const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=80&apikey=${encodeURIComponent(apiKey)}`;
-                const res = await fetchWithTimeout(url, 7000);
+                const res = await fetchWithTimeout(url, 6000);
                 const data = await res.json();
                 if (data.status === 'error' || !Array.isArray(data.values)) {
                     throw new Error(data.message || 'Gagal memuat data Twelve Data');
@@ -1171,7 +1301,7 @@
                 const cfg = getSymbolConfig(symbol);
                 const list = [];
                 let price = cfg.basePrice * (0.996 + Math.random() * 0.008);
-                const trendBias = (Math.random() - 0.48) * 0.32;
+                const trendBias = (Math.random() - 0.48) * 0.34;
                 const now = Date.now();
                 for (let i = count; i > 0; i--) {
                     const move = (Math.random() - 0.5 + trendBias) * cfg.stepVol;
@@ -1190,6 +1320,7 @@
                     });
                     price = close;
                 }
+                list._sym = symbol;
                 return list;
             }
 
@@ -1222,24 +1353,24 @@
                         updateHeaderStatus('sim', `Simulasi Offline (${sym})`);
                         if (state.candles.length === 0 || state.candles._sym !== sym) {
                             state.candles = buildRealisticCandles(sym, 80);
-                            state.candles._sym = sym;
                         }
                         runTechnicalEngine(state.candles);
                     } else if (state.source === 'twelvedata') {
                         if (!state.twelveApiKey) {
                             setNetworkAlert('API Key Twelve Data belum diisi. Menampilkan simulasi sementara hingga API Key Anda disimpan.');
                             updateHeaderStatus('sim', `Simulasi Sementara (${sym})`);
-                            state.candles = buildRealisticCandles(sym, 80);
+                            if (state.candles.length === 0 || state.candles._sym !== sym) {
+                                state.candles = buildRealisticCandles(sym, 80);
+                            }
                             runTechnicalEngine(state.candles);
                         } else {
                             const candles = await fetchTwelveDataCandles(sym, state.timeframe, state.twelveApiKey);
                             setNetworkAlert('');
-                            updateHeaderStatus('twelve', `Twelve Data Live (${sym})`);
+                            updateHeaderStatus('twelve', `Twelve Data (${sym})`);
                             state.candles = candles;
                             runTechnicalEngine(candles);
                         }
                     } else {
-                        // Binance Auto Live
                         const candles = await fetchBinanceCandles(sym, state.timeframe);
                         setNetworkAlert('');
                         updateHeaderStatus('online', `Online Live (${sym})`);
@@ -1247,7 +1378,7 @@
                         runTechnicalEngine(candles);
                     }
                 } catch (err) {
-                    setNetworkAlert(`Jaringan/API (${err.message}). Otomatis beralih ke data simulasi agar analisis tetap berjalan.`);
+                    setNetworkAlert(`Jaringan/API (${err.message}). Otomatis beralih ke simulasi real-time agar tetap berjalan.`);
                     updateHeaderStatus('sim', `Fallback Simulasi (${sym})`);
                     if (state.candles.length === 0) {
                         state.candles = buildRealisticCandles(sym, 80);
@@ -1256,9 +1387,9 @@
                 } finally {
                     if (icon) icon.classList.remove('is-spinning');
                     const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    document.getElementById('desktopUpdateTime').textContent = `Update: ${nowStr}`;
-                    document.getElementById('mobileUpdateTime').textContent = `Update: ${nowStr}`;
-                    state.countdown = 10;
+                    const deskTime = document.getElementById('desktopUpdateTime');
+                    if (deskTime) deskTime.textContent = nowStr;
+                    state.countdown = REFRESH_INTERVAL_SEC;
                 }
             }
 
@@ -1267,7 +1398,7 @@
             };
 
             // -----------------------------------------------------------------
-            // 7. TECHNICAL ENGINE (EMA 9/21/50, RSI 14, ATR 14, WIB SESSION)
+            // 8. TECHNICAL ENGINE (EMA 9/21/50, RSI 14, ATR 14, WIB SESSION)
             // -----------------------------------------------------------------
             function calcEMA(values, period) {
                 const k = 2 / (period + 1);
@@ -1317,47 +1448,22 @@
 
                 // 03:00 - 06:30 WIB -> Rollover Danger Zone
                 if (totalMin >= 180 && totalMin < 390) {
-                    return {
-                        name: 'Zona Rollover',
-                        note: 'Spread Lebar (03-06.30)',
-                        score: 0,
-                        isDanger: true
-                    };
+                    return { name: 'Zona Rollover', score: 0, isDanger: true };
                 }
                 // 19:00 - 23:00 WIB -> Golden Time London-NY Overlap
                 if (totalMin >= 1140 && totalMin < 1380) {
-                    return {
-                        name: 'Golden Time LDN-NY',
-                        note: 'Likuiditas Puncak',
-                        score: 35,
-                        isDanger: false
-                    };
+                    return { name: 'Golden Time LDN-NY', score: 35, isDanger: false };
                 }
                 // 14:00 - 19:00 WIB -> London Session
                 if (totalMin >= 840 && totalMin < 1140) {
-                    return {
-                        name: 'Sesi Eropa / London',
-                        note: 'Tren Aktif & Rapi',
-                        score: 28,
-                        isDanger: false
-                    };
+                    return { name: 'Sesi Eropa / London', score: 28, isDanger: false };
                 }
                 // 07:00 - 14:00 WIB -> Asia Session
                 if (totalMin >= 420 && totalMin < 840) {
-                    return {
-                        name: 'Sesi Asia (Tokyo)',
-                        note: 'Range / Pantulan S&R',
-                        score: 20,
-                        isDanger: false
-                    };
+                    return { name: 'Sesi Asia (Tokyo)', score: 20, isDanger: false };
                 }
                 // 23:00 - 03:00 WIB -> Late NY Session
-                return {
-                    name: 'Sesi NY Akhir',
-                    note: 'Momentum Melambat',
-                    score: 18,
-                    isDanger: false
-                };
+                return { name: 'Sesi NY Akhir', score: 18, isDanger: false };
             }
 
             function runTechnicalEngine(rawCandles) {
@@ -1366,7 +1472,6 @@
                 const dec = cfg.decimals;
                 const offset = parseFloat(state.offsetsMap[sym]) || 0;
 
-                // Apply MT5 Offset to all candles
                 const candles = rawCandles.map(c => ({
                     time: c.time,
                     open: c.open + offset,
@@ -1388,7 +1493,6 @@
                 const rsi = calcRSI(closes, 14);
                 const atr = calcATR(candles, 14);
 
-                // Swing High & Swing Low over last 24 candles
                 const recent = candles.slice(-24);
                 const swingHigh = Math.max(...recent.map(c => c.high));
                 const swingLow = Math.min(...recent.map(c => c.low));
@@ -1402,9 +1506,7 @@
                 document.getElementById('indSwingLow').textContent = swingLow.toFixed(dec);
                 document.getElementById('indSwingHigh').textContent = swingHigh.toFixed(dec);
 
-                // -------------------------------------------------------------
-                // A. SCALPING SUITABILITY EVALUATION (4 PILLARS)
-                // -------------------------------------------------------------
+                // A. SCALPING SUITABILITY EVALUATION
                 const sessionInfo = detectWibSession();
                 const atrPips = atr / cfg.pipSize;
                 const minAtrPips = (sym.includes('XAU') || sym.includes('PAXG')) ? 8 : 3;
@@ -1424,74 +1526,60 @@
 
                 const totalScalpScore = sessionInfo.isDanger ? 15 : Math.min(100, sessionInfo.score + volScore + trendScore + srScore);
 
-                // Update 4 Pillars UI
                 document.getElementById('pillarSessionTitle').textContent = sessionInfo.name;
-                document.getElementById('pillarSessionSub').textContent = sessionInfo.note;
+                const hdrSession = document.getElementById('headerSessionBadge');
+                if (hdrSession) hdrSession.textContent = `• ${sessionInfo.name}`;
 
                 document.getElementById('pillarAtrTitle').textContent = `${atrPips.toFixed(1)} Pips`;
-                document.getElementById('pillarAtrSub').textContent = isVolHealthy ? 'Cukup Tutup Spread' : 'Pasar Sepi / Tipis';
+                document.getElementById('pillarEmaTitle').textContent = isBullTrend ? 'Uptrend' : (isBearTrend ? 'Downtrend' : 'Sideways');
+                document.getElementById('pillarSrTitle').textContent = hasSrRoom ? 'Ruang Lega' : 'Mepet S/R';
 
-                document.getElementById('pillarEmaTitle').textContent = isBullTrend ? 'Uptrend Rapi' : (isBearTrend ? 'Downtrend Rapi' : 'Sideways / Datar');
-                document.getElementById('pillarEmaSub').textContent = isTrending ? 'Mode Trend Pullback' : 'Mode Range Bounce';
-
-                document.getElementById('pillarSrTitle').textContent = hasSrRoom ? 'Ruang Lega' : 'Mepet Dinding S/R';
-                document.getElementById('pillarSrSub').textContent = hasSrRoom ? 'Aman dari FOMO' : 'Rawan Pantulan';
-
-                // Suitability Banner Verdict
                 const suitBanner = document.getElementById('scalpSuitabilityBanner');
                 const suitTitle = document.getElementById('scalpVerdictTitle');
                 const suitScoreEl = document.getElementById('scalpVerdictScore');
-                const suitDesc = document.getElementById('scalpVerdictDesc');
                 const stratBadge = document.getElementById('badgeStrategyMode');
 
-                stratBadge.textContent = isTrending ? 'Trend Pullback Scalping' : 'Range Bounce Scalping';
-                suitScoreEl.textContent = `${totalScalpScore} / 100`;
+                stratBadge.textContent = isTrending ? 'Trend Pullback' : 'Range Bounce';
+                suitScoreEl.textContent = `Skor: ${totalScalpScore}/100`;
 
                 if (sessionInfo.isDanger || totalScalpScore < 45) {
-                    suitBanner.className = 'panel-card verdict-sell rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all';
-                    suitTitle.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-rose-400 mt-1';
+                    suitBanner.className = 'panel-card verdict-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    suitTitle.className = 'text-base sm:text-lg font-extrabold tracking-tight text-rose-400 mt-1 truncate';
                     suitTitle.textContent = 'TIDAK PAS — HINDARI ENTRY';
-                    suitScoreEl.className = 'text-lg font-mono font-extrabold text-rose-400';
-                    suitDesc.textContent = sessionInfo.isDanger
-                        ? 'Peringatan: Saat ini berada di Zona Rollover (03.00–06.30 WIB). Spread broker MT5 melebar ekstrem dan pergerakan harga tidak wajar. Tunggu hingga sesi Asia buka penuh.'
-                        : 'Volatilitas pasar terlalu tipis atau ruang gerak sudah mentok dinding Support/Resistance. Sebaiknya tahan posisi hingga momentum baru muncul.';
+                    suitScoreEl.className = 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-rose-400 border border-slate-700';
                 } else if (totalScalpScore >= 72) {
-                    suitBanner.className = 'panel-card verdict-buy rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all';
-                    suitTitle.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-emerald-400 mt-1';
+                    suitBanner.className = 'panel-card verdict-buy rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    suitTitle.className = 'text-base sm:text-lg font-extrabold tracking-tight text-emerald-400 mt-1 truncate';
                     suitTitle.textContent = 'PAS UNTUK SCALPING';
-                    suitScoreEl.className = 'text-lg font-mono font-extrabold text-emerald-400';
-                    suitDesc.textContent = `Kondisi pasar sangat ideal! Berada di ${sessionInfo.name} dengan volatilitas ${atrPips.toFixed(1)} pips. Gunakan strategi ${isTrending ? 'Trend Pullback (antre koreksi di EMA 9/21)' : 'Range Bounce (pantulan area Support/Resistance)'}.`;
+                    suitScoreEl.className = 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-emerald-400 border border-slate-700';
                 } else {
-                    suitBanner.className = 'panel-card verdict-wait rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all';
-                    suitTitle.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-amber-400 mt-1';
+                    suitBanner.className = 'panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    suitTitle.className = 'text-base sm:text-lg font-extrabold tracking-tight text-amber-400 mt-1 truncate';
                     suitTitle.textContent = 'KURANG PAS / SELEKTIF';
-                    suitScoreEl.className = 'text-lg font-mono font-extrabold text-amber-400';
-                    suitDesc.textContent = 'Pasar cenderung datar atau momentum sedang melambat. Hanya ambil peluang jika harga menyentuh area pantulan ekstrim dengan ukuran lot kecil.';
+                    suitScoreEl.className = 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-amber-400 border border-slate-700';
                 }
 
-                // -------------------------------------------------------------
-                // B. DIRECTIONAL SIGNAL & ENTRY / SL / TP1 / TP2 LEVELS
-                // -------------------------------------------------------------
+                // B. DIRECTIONAL SIGNAL & ENTRY / SL / TP1 / TP2
                 let bias = 'WAIT';
-                let verdictLabel = 'WAIT / TUNGGU KONFIRMASI';
+                let verdictLabel = 'WAIT / TUNGGU';
                 let confidence = 54;
 
                 if (!sessionInfo.isDanger) {
                     if (isBullTrend && rsi >= 48 && rsi <= 72) {
                         bias = 'BUY';
-                        verdictLabel = rsi >= 56 ? 'STRONG BUY SCALP' : 'BUY SCALP';
+                        verdictLabel = rsi >= 56 ? 'STRONG BUY' : 'BUY SCALP';
                         confidence = Math.min(92, 68 + Math.round((rsi - 48) * 0.8));
                     } else if (isBearTrend && rsi <= 52 && rsi >= 28) {
                         bias = 'SELL';
-                        verdictLabel = rsi <= 44 ? 'STRONG SELL SCALP' : 'SELL SCALP';
+                        verdictLabel = rsi <= 44 ? 'STRONG SELL' : 'SELL SCALP';
                         confidence = Math.min(92, 68 + Math.round((52 - rsi) * 0.8));
                     } else if (!isTrending && rsi <= 34) {
                         bias = 'BUY';
-                        verdictLabel = 'BUY BOUNCE (SUPPORT)';
+                        verdictLabel = 'BUY BOUNCE';
                         confidence = 67;
                     } else if (!isTrending && rsi >= 66) {
                         bias = 'SELL';
-                        verdictLabel = 'SELL BOUNCE (RESISTANCE)';
+                        verdictLabel = 'SELL BOUNCE';
                         confidence = 67;
                     }
                 }
@@ -1504,7 +1592,6 @@
                 let tp1 = livePrice + slDistBase * 1.5;
                 let tp2 = livePrice + slDistBase * 2.3;
                 let entryHeading = 'AREA ENTRY';
-                let planSummary = '';
 
                 if (bias === 'BUY') {
                     entry = isTrending ? Math.min(livePrice, (ema9 + ema21) / 2) : Math.max(swingLow + cfg.pipSize * 3, livePrice - atr * 0.25);
@@ -1512,67 +1599,42 @@
                     tp1 = entry + slDistBase * 1.5;
                     tp2 = entry + slDistBase * 2.3;
                     entryHeading = 'BUY LIMIT / AREA';
-                    planSummary = `Tren naik terkonfirmasi (EMA 9 > EMA 21, RSI ${rsi.toFixed(1)}). Siapkan posisi BUY di sekitar ${entry.toFixed(dec)} dengan batas pengaman Stop Loss di ${sl.toFixed(dec)} dan target cepat TP1 di ${tp1.toFixed(dec)}.`;
                 } else if (bias === 'SELL') {
                     entry = isTrending ? Math.max(livePrice, (ema9 + ema21) / 2) : Math.min(swingHigh - cfg.pipSize * 3, livePrice + atr * 0.25);
                     sl = entry + slDistBase;
                     tp1 = entry - slDistBase * 1.5;
                     tp2 = entry - slDistBase * 2.3;
                     entryHeading = 'SELL LIMIT / AREA';
-                    planSummary = `Tekanan turun dominan (EMA 9 < EMA 21, RSI ${rsi.toFixed(1)}). Siapkan posisi SELL di sekitar ${entry.toFixed(dec)} dengan Stop Loss di ${sl.toFixed(dec)} dan target cepat TP1 di ${tp1.toFixed(dec)}.`;
-                } else {
-                    entryHeading = 'PANTAU HARGA';
-                    planSummary = `Arah belum sejajar (RSI ${rsi.toFixed(1)}). Tunggu harga menembus Resistance ${swingHigh.toFixed(dec)} untuk peluang Buy, atau menembus Support ${swingLow.toFixed(dec)} untuk peluang Sell.`;
                 }
 
-                // Update Main Signal Card UI
-                const sigCard = document.getElementById('mainSignalCard');
                 const sigTitle = document.getElementById('signalDirectionTitle');
-                const sigBadge = document.getElementById('signalStrengthBadge');
                 const sigConfTxt = document.getElementById('signalConfText');
-                const sigConfBar = document.getElementById('signalConfBar');
 
                 document.getElementById('signalPairTfBadge').textContent = `${sym} • ${state.timeframe}`;
                 document.getElementById('signalLivePriceText').textContent = livePrice.toFixed(dec);
-                document.getElementById('signalPlanDesc').textContent = planSummary;
 
                 if (bias === 'BUY') {
-                    sigCard.className = 'panel-card verdict-buy rounded-2xl p-4 sm:p-5 space-y-4 transition-all';
-                    sigTitle.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-400 mt-1.5';
-                    sigBadge.className = 'text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300';
-                    sigBadge.textContent = 'BULLISH MOMENTUM';
-                    sigConfTxt.className = 'font-mono font-extrabold text-emerald-400';
-                    sigConfBar.className = 'h-full bg-emerald-400 rounded-full transition-all duration-300';
+                    sigTitle.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
+                    sigConfTxt.className = 'text-[11px] font-mono font-bold text-emerald-400';
                 } else if (bias === 'SELL') {
-                    sigCard.className = 'panel-card verdict-sell rounded-2xl p-4 sm:p-5 space-y-4 transition-all';
-                    sigTitle.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-rose-400 mt-1.5';
-                    sigBadge.className = 'text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-300';
-                    sigBadge.textContent = 'BEARISH MOMENTUM';
-                    sigConfTxt.className = 'font-mono font-extrabold text-rose-400';
-                    sigConfBar.className = 'h-full bg-rose-400 rounded-full transition-all duration-300';
+                    sigTitle.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
+                    sigConfTxt.className = 'text-[11px] font-mono font-bold text-rose-400';
                 } else {
-                    sigCard.className = 'panel-card verdict-wait rounded-2xl p-4 sm:p-5 space-y-4 transition-all';
-                    sigTitle.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-amber-400 mt-1.5';
-                    sigBadge.className = 'text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300';
-                    sigBadge.textContent = 'NETRAL / KONSOLIDASI';
-                    sigConfTxt.className = 'font-mono font-extrabold text-amber-400';
-                    sigConfBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-300';
+                    sigTitle.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400';
+                    sigConfTxt.className = 'text-[11px] font-mono font-bold text-amber-400';
                 }
 
                 sigTitle.textContent = verdictLabel;
-                sigConfTxt.textContent = `${confidence}%`;
-                sigConfBar.style.width = `${confidence}%`;
+                sigConfTxt.textContent = `Prob: ${confidence}%`;
 
-                // One-Tap Copy Price Boxes
                 document.getElementById('levelEntryLabel').textContent = entryHeading;
+                document.getElementById('levelSlLabel').textContent = state.safeSlBuffer ? 'SL + BUFFER' : 'STOP LOSS';
                 document.getElementById('levelEntryVal').textContent = entry.toFixed(dec);
                 document.getElementById('levelSlVal').textContent = sl.toFixed(dec);
                 document.getElementById('levelTp1Val').textContent = tp1.toFixed(dec);
                 document.getElementById('levelTp2Val').textContent = tp2.toFixed(dec);
 
-                // -------------------------------------------------------------
-                // C. MT5 INSTANT MARKET EXECUTION VS LIMIT ORDER TICKET
-                // -------------------------------------------------------------
+                // C. INSTANT EXECUTION BEACON, AUTO-SOUND & AUTO-HISTORY LOGGING
                 const emaMid = (ema9 + ema21) / 2;
                 const distFromEmaAtr = atr > 0 ? Math.abs(livePrice - emaMid) / atr : 0;
                 const safeInstant = !sessionInfo.isDanger && isVolHealthy && distFromEmaAtr <= 0.35;
@@ -1586,34 +1648,106 @@
                 const sellInstantSl = bidPrice + slDistBase;
                 const sellInstantTp1 = bidPrice - slDistBase * 1.5;
 
+                document.getElementById('emaDistanceAtrLabel').textContent = `${distFromEmaAtr.toFixed(2)} ATR`;
+                document.getElementById('limitOrderPriceTag').textContent = `Limit: @ ${entry.toFixed(dec)}`;
+
+                const beaconCard = document.getElementById('instantBeaconCard');
+                const beaconDot = document.getElementById('beaconPulseDot');
                 const timingBadge = document.getElementById('execTimingBadge');
-                const cardInstant = document.getElementById('cardInstantMarket');
-                const cardLimit = document.getElementById('cardPendingLimit');
+                const beaconBox = document.getElementById('beaconActionBox');
+                const beaconHeadline = document.getElementById('beaconHeadline');
+                const beaconReason = document.getElementById('beaconReasonText');
+                const beaconIcon = document.getElementById('beaconIconBadge');
 
-                document.getElementById('emaDistanceAtrLabel').textContent = `Jarak EMA: ${distFromEmaAtr.toFixed(2)} ATR`;
-                document.getElementById('limitOrderPriceTag').textContent = `@ ${entry.toFixed(dec)}`;
+                const btnBuy = document.getElementById('btnExecBuyMarket');
+                const btnSell = document.getElementById('btnExecSellMarket');
+                const buyDirectTag = document.getElementById('buyDirectTag');
+                const sellDirectTag = document.getElementById('sellDirectTag');
 
-                if (sessionInfo.isDanger) {
-                    timingBadge.textContent = 'HINDARI ENTRY (SPREAD LEBAR)';
-                    timingBadge.className = 'text-[11px] font-mono font-extrabold px-3 py-1 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40';
-                    cardInstant.className = 'bg-appbg p-3.5 rounded-xl border border-rose-500/40 space-y-1.5';
-                    cardLimit.className = 'bg-appbg p-3.5 rounded-xl border border-slate-800 space-y-1.5';
-                    document.getElementById('instantMarketAdvice').textContent = 'Pasar berada di jam Rollover (03.00–06.30 WIB). Spread MT5 melebar sehingga Market Order langsung terkena minus besar.';
-                    document.getElementById('pendingLimitAdvice').textContent = 'Tunggu sesi Asia buka penuh setelah pukul 07.00 WIB.';
-                } else if (safeInstant) {
-                    timingBadge.textContent = 'AMAN MARKET LANGSUNG';
-                    timingBadge.className = 'text-[11px] font-mono font-extrabold px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
-                    cardInstant.className = 'bg-appbg p-3.5 rounded-xl border border-emerald-500/50 space-y-1.5';
-                    cardLimit.className = 'bg-appbg p-3.5 rounded-xl border border-slate-800 space-y-1.5';
-                    document.getElementById('instantMarketAdvice').textContent = `Jarak harga ke EMA 9/21 masih rapat (${distFromEmaAtr.toFixed(2)} ATR <= 0.35 ATR). Aman langsung tekan BUY/SELL MARKET sekarang.`;
-                    document.getElementById('pendingLimitAdvice').textContent = `Opsi konservatif: pasang Pending Limit di ${entry.toFixed(dec)} jika menunggu diskon harga lebih dalam.`;
+                btnBuy.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 active:scale-[0.98] p-2.5 text-left shadow-md border border-emerald-400/35 transition relative overflow-hidden';
+                btnSell.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-[0.98] p-2.5 text-left shadow-md border border-rose-400/35 transition relative overflow-hidden';
+                buyDirectTag.classList.add('hidden');
+                sellDirectTag.classList.add('hidden');
+
+                let currentInstantCode = 'WAIT';
+
+                if (sessionInfo.isDanger || totalScalpScore < 45) {
+                    currentInstantCode = 'STOP';
+                    beaconCard.className = 'panel-card verdict-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    beaconDot.className = 'w-3 h-3 rounded-full bg-rose-500 shrink-0';
+                    timingBadge.textContent = 'JANGAN ENTRY';
+                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                    beaconBox.className = 'p-2.5 rounded-xl bg-appbg/90 border border-rose-500/40 flex items-center justify-between gap-2';
+                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-rose-400 leading-snug';
+                    beaconHeadline.textContent = 'TAHAN — HINDARI EKSEKUSI!';
+                    beaconReason.textContent = sessionInfo.isDanger
+                        ? 'Zona Rollover (03.00–06.30 WIB): Spread MT5 melebar ekstrem.'
+                        : 'Volatilitas terlalu tipis atau ruang gerak mentok Support/Resistance.';
+                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0 text-rose-400 font-extrabold text-xs';
+                    beaconIcon.textContent = 'STOP';
+                } else if (safeInstant && bias === 'BUY') {
+                    currentInstantCode = 'BUY';
+                    beaconCard.className = 'panel-card verdict-buy beacon-pulse-buy rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    beaconDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0';
+                    timingBadge.textContent = 'EKSEKUSI LANGSUNG';
+                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/50';
+                    beaconBox.className = 'p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-400/60 flex items-center justify-between gap-2';
+                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-emerald-400 leading-snug';
+                    beaconHeadline.textContent = 'EKSEKUSI BUY MARKET SEKARANG!';
+                    beaconReason.textContent = `Harga menempel EMA 9/21 (${distFromEmaAtr.toFixed(2)} ATR) + Uptrend aktif. Langsung tekan BUY MARKET!`;
+                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 font-extrabold text-xs shadow-lg shadow-emerald-500/40';
+                    beaconIcon.textContent = 'BUY!';
+
+                    btnBuy.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.98] p-2.5 text-left shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-300 border border-emerald-200 transition relative overflow-hidden';
+                    buyDirectTag.classList.remove('hidden');
+                } else if (safeInstant && bias === 'SELL') {
+                    currentInstantCode = 'SELL';
+                    beaconCard.className = 'panel-card verdict-sell beacon-pulse-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    beaconDot.className = 'w-3 h-3 rounded-full bg-rose-400 animate-ping shrink-0';
+                    timingBadge.textContent = 'EKSEKUSI LANGSUNG';
+                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/50';
+                    beaconBox.className = 'p-2.5 rounded-xl bg-rose-950/35 border border-rose-400/60 flex items-center justify-between gap-2';
+                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-rose-400 leading-snug';
+                    beaconHeadline.textContent = 'EKSEKUSI SELL MARKET SEKARANG!';
+                    beaconReason.textContent = `Harga menempel EMA 9/21 (${distFromEmaAtr.toFixed(2)} ATR) + Downtrend aktif. Langsung tekan SELL MARKET!`;
+                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 font-extrabold text-xs shadow-lg shadow-rose-500/40';
+                    beaconIcon.textContent = 'SELL!';
+
+                    btnSell.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 active:scale-[0.98] p-2.5 text-left shadow-lg shadow-rose-500/30 ring-2 ring-rose-300 border border-rose-200 transition relative overflow-hidden';
+                    sellDirectTag.classList.remove('hidden');
                 } else {
-                    timingBadge.textContent = 'TUNGGU KOREKSI / LIMIT ORDER';
-                    timingBadge.className = 'text-[11px] font-mono font-extrabold px-3 py-1 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40';
-                    cardInstant.className = 'bg-appbg p-3.5 rounded-xl border border-slate-800 space-y-1.5';
-                    cardLimit.className = 'bg-appbg p-3.5 rounded-xl border border-blue-500/50 space-y-1.5';
-                    document.getElementById('instantMarketAdvice').textContent = `Harga sudah menjauh dari EMA 9/21 (${distFromEmaAtr.toFixed(2)} ATR). Eksekusi Market langsung berisiko terkena koreksi balik.`;
-                    document.getElementById('pendingLimitAdvice').textContent = `Pasang Pending Order (Buy/Sell Limit) di sekitar ${entry.toFixed(dec)} agar rasio R:R tetap ideal.`;
+                    currentInstantCode = 'WAIT';
+                    beaconCard.className = 'panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all';
+                    beaconDot.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
+                    timingBadge.textContent = bias === 'WAIT' ? 'TUNGGU ARAH' : 'GUNAKAN LIMIT ORDER';
+                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                    beaconBox.className = 'p-2.5 rounded-xl bg-appbg/90 border border-amber-500/40 flex items-center justify-between gap-2';
+                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-amber-400 leading-snug';
+                    beaconHeadline.textContent = bias === 'WAIT'
+                        ? 'TUNGGU KONFIRMASI CANDLE'
+                        : `PASANG ${bias} LIMIT @ ${entry.toFixed(dec)}`;
+                    beaconReason.textContent = bias === 'WAIT'
+                        ? 'EMA 9/21/50 belum sejajar. Tunggu breakout Support/Resistance.'
+                        : `Harga sudah menjauh dari EMA (${distFromEmaAtr.toFixed(2)} ATR). Antre Limit agar tidak telat entry.`;
+                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400 font-extrabold text-xs';
+                    beaconIcon.textContent = bias === 'WAIT' ? 'WAIT' : 'LIMIT';
+                }
+
+                // Trigger soft audio alert & auto-save history when transitioning into BUY/SELL instant signal
+                const signalFingerprint = `${sym}_${state.timeframe}_${currentInstantCode}`;
+                if ((currentInstantCode === 'BUY' || currentInstantCode === 'SELL') && state.lastAutoLoggedKey !== signalFingerprint) {
+                    state.lastAutoLoggedKey = signalFingerprint;
+                    playSignalChime(currentInstantCode);
+                    appendHistoryItem({
+                        id: Date.now(),
+                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                        symbol: `${sym} (${state.timeframe})`,
+                        title: `AUTO-SINYAL: EKSEKUSI ${currentInstantCode} MARKET`,
+                        isProfit: currentInstantCode === 'BUY',
+                        meta: `Harga: ${(currentInstantCode === 'BUY' ? askPrice : bidPrice).toFixed(dec)} | SL: ${(currentInstantCode === 'BUY' ? buyInstantSl : sellInstantSl).toFixed(dec)} | TP1: ${(currentInstantCode === 'BUY' ? buyInstantTp1 : sellInstantTp1).toFixed(dec)}`
+                    });
+                } else if (currentInstantCode !== 'BUY' && currentInstantCode !== 'SELL') {
+                    state.lastAutoLoggedKey = '';
                 }
 
                 document.getElementById('sellBtnBidPrice').textContent = bidPrice.toFixed(dec);
@@ -1621,7 +1755,6 @@
                 document.getElementById('buyBtnAskPrice').textContent = askPrice.toFixed(dec);
                 document.getElementById('buyBtnSlTp').textContent = `SL: ${buyInstantSl.toFixed(dec)} | TP1: ${buyInstantTp1.toFixed(dec)}`;
 
-                // Store latest analysis snapshot
                 state.latestAnalysis = {
                     symbol: sym,
                     timeframe: state.timeframe,
@@ -1645,19 +1778,18 @@
                     ema50Arr
                 };
 
-                // Sync Calculator & Recalculate Lot
+                // Auto-Sync Calculator & Recalculate Lot
                 document.getElementById('calcActivePairBadge').textContent = sym;
                 document.getElementById('inputCalcEntry').value = entry.toFixed(dec);
                 document.getElementById('inputCalcSl').value = sl.toFixed(dec);
                 window.recalculateLot();
 
-                // Update Open Positions Floating P/L & Draw Chart
                 renderOpenPositions();
                 drawCandlestickChart(state.latestAnalysis);
             }
 
             // -----------------------------------------------------------------
-            // 8. LOT & RISK CALCULATOR (SYNCED BETWEEN MAIN & CALCULATOR TAB)
+            // 9. LOT & RISK CALCULATOR (AUTO-SYNCED)
             // -----------------------------------------------------------------
             window.setAccountType = function (type) {
                 state.accType = type;
@@ -1665,11 +1797,11 @@
 
                 const isStd = type === 'standard';
                 document.getElementById('btnQuickStd').className = isStd
-                    ? 'min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white transition'
-                    : 'min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+                    ? 'h-6 px-2 rounded text-[10px] font-bold bg-blue-600 text-white transition'
+                    : 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
                 document.getElementById('btnQuickCent').className = !isStd
-                    ? 'min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 text-white transition'
-                    : 'min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+                    ? 'h-6 px-2 rounded text-[10px] font-bold bg-amber-600 text-white transition'
+                    : 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
 
                 document.getElementById('btnCalcStd').className = isStd
                     ? 'min-h-[42px] rounded-lg text-xs font-bold bg-blue-600 text-white transition'
@@ -1678,9 +1810,9 @@
                     ? 'min-h-[42px] rounded-lg text-xs font-bold bg-amber-600 text-white transition'
                     : 'min-h-[42px] rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
 
-                const lbl = isStd ? 'Modal Akun ($ USD)' : 'Modal Akun (USC / Cent)';
+                const lbl = isStd ? 'Modal ($ USD)' : 'Modal (USC)';
                 document.getElementById('lblQuickModal').textContent = lbl;
-                document.getElementById('lblCalcModal').textContent = lbl;
+                document.getElementById('lblCalcModal').textContent = isStd ? 'Modal Akun ($ USD)' : 'Modal Akun (USC / Cent)';
 
                 window.recalculateLot();
                 renderOpenPositions();
@@ -1692,11 +1824,11 @@
                 document.getElementById('inputCalcRisk').value = pct;
 
                 const styles = {
-                    safe: 'min-h-[44px] py-1.5 px-2 rounded-xl border border-emerald-500/60 bg-emerald-500/15 text-left transition',
-                    std: 'min-h-[44px] py-1.5 px-2 rounded-xl border border-cyan-500/60 bg-cyan-500/15 text-left transition',
-                    agg: 'min-h-[44px] py-1.5 px-2 rounded-xl border border-amber-500/60 bg-amber-500/15 text-left transition'
+                    safe: 'h-8 px-1.5 rounded-lg border border-emerald-500/60 bg-emerald-500/15 text-center transition',
+                    std: 'h-8 px-1.5 rounded-lg border border-cyan-500/60 bg-cyan-500/15 text-center transition',
+                    agg: 'h-8 px-1.5 rounded-lg border border-amber-500/60 bg-amber-500/15 text-center transition'
                 };
-                const base = 'min-h-[44px] py-1.5 px-2 rounded-xl border border-slate-700 bg-cardbg text-left transition opacity-80 hover:opacity-100';
+                const base = 'h-8 px-1.5 rounded-lg border border-slate-700 bg-appbg text-center transition opacity-80 hover:opacity-100';
 
                 document.getElementById('btnRiskSafe').className = key === 'safe' ? styles.safe : base;
                 document.getElementById('btnRiskStd').className = key === 'std' ? styles.std : base;
@@ -1744,7 +1876,6 @@
                 const tp1Profit = actualLoss * 1.5;
                 const tp2Profit = actualLoss * 2.3;
 
-                // Update Quick Stake Box
                 document.getElementById('quickLotValue').textContent = `${safeLot.toFixed(2)} Lot`;
                 document.getElementById('quickMaxLossValue').textContent = `-${unit}${actualLoss.toFixed(2)}`;
                 document.getElementById('quickTp1Value').textContent = `+${unit}${tp1Profit.toFixed(2)}`;
@@ -1752,18 +1883,16 @@
 
                 const bulletTxt = document.getElementById('quickBulletRuleText');
                 if (safeLot >= 0.04) {
-                    bulletTxt.textContent = `Gunakan 1 peluru ${safeLot.toFixed(2)} Lot, atau pecah maksimal 2 layer x ${(safeLot / 2).toFixed(2)} Lot.`;
+                    bulletTxt.textContent = `1 peluru ${safeLot.toFixed(2)} Lot, atau 2 layer x ${(safeLot / 2).toFixed(2)} Lot.`;
                 } else if (safeLot >= 0.02) {
-                    bulletTxt.textContent = `Cukup 1 peluru utama ${safeLot.toFixed(2)} Lot, atau pecah 2 peluru x 0.01 Lot.`;
+                    bulletTxt.textContent = `1 peluru utama ${safeLot.toFixed(2)} Lot, atau 2 layer x 0.01 Lot.`;
                 } else {
-                    bulletTxt.textContent = `Gunakan maksimal 1 peluru saja sebesar 0.01 Lot (jangan ditambah layer).`;
+                    bulletTxt.textContent = `Maksimal 1 peluru saja 0.01 Lot (jangan ditambah layer).`;
                 }
 
-                // Update Execution Buttons Lot Badges
                 document.getElementById('sellBtnLotBadge').textContent = `${safeLot.toFixed(2)} Lot`;
                 document.getElementById('buyBtnLotBadge').textContent = `${safeLot.toFixed(2)} Lot`;
 
-                // Update Standalone Calculator Tab
                 document.getElementById('calcSlPipsLabel').textContent = `${slPips.toFixed(1)} Pips`;
                 document.getElementById('calcOutLot').textContent = safeLot.toFixed(2);
                 document.getElementById('calcOutLoss').textContent = `-${unit}${actualLoss.toFixed(2)}`;
@@ -1772,7 +1901,7 @@
             };
 
             // -----------------------------------------------------------------
-            // 9. ONE-TAP COPY, OPEN POSITIONS & HISTORY LOGGING
+            // 10. ONE-TAP COPY, OPEN POSITIONS & HISTORY LOGGING
             // -----------------------------------------------------------------
             window.copyPriceElement = function (elId, label) {
                 const el = document.getElementById(elId);
@@ -1836,6 +1965,7 @@
                 list.unshift(pos);
                 saveOpenPositions(list.slice(0, 15));
                 renderOpenPositions();
+                playSignalChime(side);
                 showToast(`Order ${side} MARKET ${lot.toFixed(2)} Lot @ ${openPrice.toFixed(a.decimals)} dibuka!`);
             };
 
@@ -1884,8 +2014,8 @@
 
                 if (list.length === 0) {
                     totalEl.textContent = `Floating: ${unit}0.00`;
-                    totalEl.className = 'text-xs font-mono font-extrabold text-slate-400';
-                    wrap.innerHTML = `<div class="p-3 rounded-xl bg-appbg border border-dashed border-slate-800 text-center text-[11px] text-slate-500">Belum ada posisi aktif. Klik <strong>SELL MARKET LANGSUNG</strong> atau <strong>BUY MARKET LANGSUNG</strong> di atas untuk memantau floating P/L.</div>`;
+                    totalEl.className = 'text-[11px] font-mono font-extrabold text-slate-400';
+                    wrap.innerHTML = `<div class="p-2.5 rounded-xl bg-appbg border border-dashed border-slate-800 text-center text-[10px] text-slate-500">Belum ada posisi aktif. Tekan <strong>SELL/BUY MARKET LANGSUNG</strong> di atas untuk memantau floating P/L.</div>`;
                     return;
                 }
 
@@ -1908,24 +2038,24 @@
                         : 'bg-rose-500/20 text-rose-400 border-rose-500/40';
 
                     return `
-                        <div class="p-3 rounded-xl bg-appbg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                            <div class="space-y-0.5">
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded font-mono font-extrabold text-[10px] border ${sideCls}">${p.side} ${p.lot.toFixed(2)}</span>
-                                    <span class="font-mono font-bold text-white">${p.symbol}</span>
+                        <div class="p-2 rounded-xl bg-appbg border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded font-mono font-extrabold text-[9px] border ${sideCls}">${p.side} ${p.lot.toFixed(2)}</span>
+                                    <span class="font-mono font-bold text-white text-[11px] truncate">${p.symbol}</span>
                                     <span class="text-[10px] font-mono text-slate-400">@ ${p.openPrice.toFixed(p.decimals)}</span>
                                 </div>
-                                <div class="text-[10px] font-mono text-slate-400">
-                                    SL: <span class="text-rose-400">${p.sl.toFixed(p.decimals)}</span> • TP1: <span class="text-emerald-400">${p.tp.toFixed(p.decimals)}</span> • ${p.time}
+                                <div class="text-[9px] font-mono text-slate-400 truncate mt-0.5">
+                                    SL: <span class="text-rose-400">${p.sl.toFixed(p.decimals)}</span> • TP1: <span class="text-emerald-400">${p.tp.toFixed(p.decimals)}</span>
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between sm:justify-end gap-3 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-800">
-                                <div class="text-left sm:text-right">
-                                    <span class="font-mono font-extrabold text-sm ${isPos ? 'text-emerald-400' : 'text-rose-400'} block">${isPos ? '+' : '-'}${unit}${Math.abs(pnl).toFixed(2)}</span>
-                                    <span class="text-[10px] font-mono text-slate-500">${pips >= 0 ? '+' : ''}${pips.toFixed(1)} pips</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="text-right">
+                                    <span class="font-mono font-extrabold text-xs ${isPos ? 'text-emerald-400' : 'text-rose-400'} block">${isPos ? '+' : '-'}${unit}${Math.abs(pnl).toFixed(2)}</span>
+                                    <span class="text-[9px] font-mono text-slate-500">${pips >= 0 ? '+' : ''}${pips.toFixed(1)}p</span>
                                 </div>
-                                <button type="button" onclick="window.closeSimulatedOrder(${p.id})" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-cardalt hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition">
-                                    Tutup Posisi
+                                <button type="button" onclick="window.closeSimulatedOrder(${p.id})" class="h-7 px-2 rounded-lg bg-cardalt hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 transition">
+                                    Tutup
                                 </button>
                             </div>
                         </div>
@@ -1934,7 +2064,7 @@
 
                 const isTotPos = totalPnl >= 0;
                 totalEl.textContent = `Floating: ${isTotPos ? '+' : '-'}${unit}${Math.abs(totalPnl).toFixed(2)}`;
-                totalEl.className = `text-xs font-mono font-extrabold ${isTotPos ? 'text-emerald-400' : 'text-rose-400'}`;
+                totalEl.className = `text-[11px] font-mono font-extrabold ${isTotPos ? 'text-emerald-400' : 'text-rose-400'}`;
             }
 
             function getHistoryList() {
@@ -1948,7 +2078,7 @@
             function appendHistoryItem(item) {
                 const list = getHistoryList();
                 list.unshift(item);
-                storeSet(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 30)));
+                storeSet(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 35)));
                 renderHistoryList();
             }
 
@@ -1974,28 +2104,33 @@
 
             function renderHistoryList() {
                 const container = document.getElementById('historyListContainer');
-                if (!container) return;
+                const modalContainer = document.getElementById('desktopHistoryModalList');
+                const headerCount = document.getElementById('headerHistoryCount');
                 const list = getHistoryList();
-                if (list.length === 0) {
-                    container.innerHTML = `<div class="p-4 rounded-xl bg-appbg border border-dashed border-slate-800 text-center text-xs text-slate-500">Belum ada sinyal atau transaksi tersimpan.</div>`;
-                    return;
-                }
-                container.innerHTML = list.map(item => `
-                    <div class="p-3 rounded-xl bg-appbg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono font-bold text-white">${item.symbol}</span>
-                                <span class="font-bold ${item.isProfit ? 'text-emerald-400' : 'text-rose-400'}">${item.title}</span>
+
+                if (headerCount) headerCount.textContent = list.length;
+
+                const htmlContent = list.length === 0
+                    ? `<div class="p-4 rounded-xl bg-appbg border border-dashed border-slate-800 text-center text-xs text-slate-500">Belum ada sinyal atau transaksi tersimpan.</div>`
+                    : list.map(item => `
+                        <div class="p-3 rounded-xl bg-appbg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-bold text-white">${item.symbol}</span>
+                                    <span class="font-bold ${item.isProfit ? 'text-emerald-400' : 'text-rose-400'}">${item.title}</span>
+                                </div>
+                                <div class="text-[11px] font-mono text-slate-400 mt-0.5">${item.meta}</div>
                             </div>
-                            <div class="text-[11px] font-mono text-slate-400 mt-0.5">${item.meta}</div>
+                            <span class="text-[10px] font-mono text-slate-500 shrink-0">Pukul ${item.time}</span>
                         </div>
-                        <span class="text-[10px] font-mono text-slate-500 shrink-0">Pukul ${item.time}</span>
-                    </div>
-                `).join('');
+                    `).join('');
+
+                if (container) container.innerHTML = htmlContent;
+                if (modalContainer) modalContainer.innerHTML = htmlContent;
             }
 
             // -----------------------------------------------------------------
-            // 10. HTML5 CANVAS CANDLESTICK & EMA OVERLAY RENDERER
+            // 11. HTML5 CANVAS CANDLESTICK & EMA OVERLAY RENDERER
             // -----------------------------------------------------------------
             function drawCandlestickChart(analysis) {
                 const canvas = document.getElementById('scalpCandlestickCanvas');
@@ -2030,13 +2165,12 @@
                 const topP = maxP + pad;
                 const botP = minP - pad;
 
-                const rightMargin = 62;
+                const rightMargin = 64;
                 const chartW = w - rightMargin;
                 const chartH = h - 16;
 
                 const toY = (price) => 8 + ((topP - price) / (topP - botP)) * chartH;
 
-                // Subtle horizontal grid lines
                 ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
                 ctx.lineWidth = 1;
                 ctx.font = '10px "JetBrains Mono", monospace';
@@ -2052,7 +2186,6 @@
                     ctx.fillText(priceLvl.toFixed(analysis.decimals), chartW + 4, y + 3);
                 }
 
-                // Draw Entry, SL, TP1 Horizontal Dashed Lines
                 const drawLevelLine = (price, color, tag) => {
                     const y = toY(price);
                     ctx.save();
@@ -2076,7 +2209,6 @@
                 drawLevelLine(analysis.tp1, '#34d399', 'TP1');
                 drawLevelLine(analysis.entry, '#60a5fa', 'ENT');
 
-                // Draw Candlesticks
                 const stepX = chartW / candles.length;
                 const bodyW = Math.max(3, stepX * 0.62);
 
@@ -2101,7 +2233,6 @@
                     ctx.fillRect(cx - bodyW / 2, rectY, bodyW, rectH);
                 });
 
-                // Draw EMA Lines
                 const drawLineSeries = (arr, color) => {
                     ctx.strokeStyle = color;
                     ctx.lineWidth = 1.6;
@@ -2116,12 +2247,12 @@
                 };
 
                 drawLineSeries(ema50, '#fbbf24');
-                drawLineSeries(ema21, '#22d3ee');
-                drawLineSeries(ema9, '#f472b6');
+                drawLineSeries(ema21, '#c084fc');
+                drawLineSeries(ema9, '#22d3ee');
             }
 
             // -----------------------------------------------------------------
-            // 11. INITIALIZATION & SCHEDULERS
+            // 12. INITIALIZATION & 8-SECOND AUTO-PILOT SCHEDULER
             // -----------------------------------------------------------------
             document.addEventListener('DOMContentLoaded', function () {
                 try {
@@ -2131,7 +2262,9 @@
                     state.simSymbol = storeGet(STORAGE_KEYS.SIM_SYM, 'XAUUSD');
                     state.twelveApiKey = storeGet(STORAGE_KEYS.TWELVE_KEY, '');
                     state.timeframe = storeGet(STORAGE_KEYS.TIMEFRAME, '5m');
-                    state.safeSlBuffer = storeGet(STORAGE_KEYS.SL_BUFFER, '1') === '1';
+                    // Default Buffer SL Aman & Sound Alert ON ("Aktifkan Semua")
+                    state.safeSlBuffer = storeGet(STORAGE_KEYS.SL_BUFFER, '1') !== '0';
+                    state.soundEnabled = storeGet(STORAGE_KEYS.SOUND_ON, '1') !== '0';
                     state.accType = storeGet(STORAGE_KEYS.ACC_TYPE, 'standard');
                     state.modalBalance = parseFloat(storeGet(STORAGE_KEYS.MODAL, '1000')) || 1000;
                     state.riskPct = parseFloat(storeGet(STORAGE_KEYS.RISK_PCT, '2')) || 2;
@@ -2147,6 +2280,8 @@
                     document.getElementById('inputCalcModal').value = state.modalBalance;
                     document.getElementById('inputCalcRisk').value = state.riskPct;
 
+                    updateSoundButtonUI();
+
                     const riskKey = state.riskPct <= 1.2 ? 'safe' : (state.riskPct >= 3.5 ? 'agg' : 'std');
                     window.setRiskProfile(state.riskPct, riskKey);
                     window.setAccountType(state.accType);
@@ -2156,22 +2291,23 @@
                     renderOpenPositions();
                     renderHistoryList();
 
-                    // Countdown & Auto-Refresh Timer (every 10s)
+                    // Auto-Refresh Live Data every 8 seconds
                     state.timerId = setInterval(() => {
                         detectWibSession();
                         state.countdown -= 1;
                         if (state.countdown <= 0) {
-                            state.countdown = 10;
+                            state.countdown = REFRESH_INTERVAL_SEC;
                             fetchMarketAndAnalyze();
                         }
-                        document.getElementById('desktopTimerText').textContent = `Refresh: ${state.countdown}s`;
-                        document.getElementById('mobileTimerText').textContent = `Auto-refresh: ${state.countdown}s`;
+                        const dTimer = document.getElementById('desktopTimerText');
+                        const mTimer = document.getElementById('mobileTimerText');
+                        if (dTimer) dTimer.textContent = `${state.countdown}s`;
+                        if (mTimer) mTimer.textContent = `Auto: ${state.countdown}s`;
                     }, 1000);
 
-                    // Live Simulation Tick Generator (every 2s when in simulation mode)
+                    // Live Simulation Tick Generator (every 2s)
                     state.simTickId = setInterval(tickSimulatedCandle, 2000);
 
-                    // Redraw canvas smoothly on window resize
                     window.addEventListener('resize', () => {
                         if (state.latestAnalysis) drawCandlestickChart(state.latestAnalysis);
                     });
@@ -2183,4 +2319,3 @@
     </script>
 </body>
 </html>
-```
