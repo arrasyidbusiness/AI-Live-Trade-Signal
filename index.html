@@ -6,6 +6,8 @@
     <title>AI Live Trade Signal — Scalping Pro & Market Execution Edition</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- TradingView Advanced Chart Library -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -282,46 +284,36 @@
                             <button type="button" onclick="window.selectSymbol('BTCUSD')" data-sym="BTCUSD" class="sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition">BTCUSD</button>
                         </div>
                     </div>
-
-                    <!-- Connection / Fallback Warning Alert -->
-                    <div id="networkAlertBox" class="hidden p-2 rounded-lg bg-amber-500/10 border border-amber-500/40 text-[10px] text-amber-200 flex items-start gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                        </svg>
-                        <span id="networkAlertText" class="leading-tight">Pemberitahuan koneksi.</span>
-                    </div>
                 </section>
 
-                <!-- 1B. TIMEFRAME & OFFSET BROKER MT5 -->
-                <section class="panel-card rounded-xl p-3 space-y-2 shrink-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Timeframe</span>
-                        <div class="grid grid-cols-5 gap-1 bg-appbg p-1 rounded-lg border border-slate-800 flex-1 max-w-[215px]">
-                            <button type="button" onclick="window.selectTimeframe('1m')" data-tf="1m" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">1m</button>
-                            <button type="button" onclick="window.selectTimeframe('5m')" data-tf="5m" class="tf-btn h-7 rounded text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition">5m</button>
-                            <button type="button" onclick="window.selectTimeframe('15m')" data-tf="15m" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">15m</button>
-                            <button type="button" onclick="window.selectTimeframe('1h')" data-tf="1h" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">1h</button>
-                            <button type="button" onclick="window.selectTimeframe('4h')" data-tf="4h" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">4h</button>
-                        </div>
+                <!-- 1B. TIMEFRAME & KOREKSI HARGA BROKER MT5 -->
+                <section class="panel-card rounded-xl p-3 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-white">Timeframe Scalping</span>
+                        <span class="text-[10px] font-mono text-slate-400">M1 / M5 / M15</span>
+                    </div>
+                    <div class="grid grid-cols-6 gap-1 bg-appbg p-1 rounded-lg border border-slate-800">
+                        <button type="button" onclick="window.selectTimeframe('1m')" data-tf="1m" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">1m</button>
+                        <button type="button" onclick="window.selectTimeframe('5m')" data-tf="5m" class="tf-btn h-7 rounded text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition">5m</button>
+                        <button type="button" onclick="window.selectTimeframe('15m')" data-tf="15m" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">15m</button>
+                        <button type="button" onclick="window.selectTimeframe('1h')" data-tf="1h" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">1h</button>
+                        <button type="button" onclick="window.selectTimeframe('4h')" data-tf="4h" class="tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">4h</button>
                     </div>
 
                     <div class="pt-2 border-t border-slate-800 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-slate-300">Koreksi MT5: <strong id="badgeOffsetActive" class="font-mono text-cyan-400">0.00</strong></span>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" id="checkSafeSlBuffer" checked onchange="window.onOffsetOrBufferUpdate()" class="w-3.5 h-3.5 rounded accent-emerald-500 bg-appbg border-slate-700">
-                                <span class="text-[10px] font-semibold text-emerald-300">Buffer SL Aman</span>
+                            <span class="text-[10px] font-bold text-slate-300">Offset Harga MT5</span>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] font-semibold text-cyan-300">
+                                <input type="checkbox" id="chkSafeSlBuffer" checked onchange="window.toggleSafeSlBuffer()" class="w-3.5 h-3.5 rounded bg-appbg border-slate-600 text-cyan-500">
+                                <span>Buffer SL Aman</span>
                             </label>
                         </div>
                         <div class="flex items-center gap-1">
-                            <input type="number" id="inputBrokerOffset" value="0" step="any" oninput="window.onOffsetOrBufferUpdate()" class="w-16 h-7 bg-appbg border border-slate-700 rounded-lg text-center font-mono text-xs font-bold text-cyan-300 focus:outline-none">
-                            <div class="grid grid-cols-5 gap-1 flex-1">
-                                <button type="button" onclick="window.setPresetOffset(-2.0)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">-2.0</button>
-                                <button type="button" onclick="window.setPresetOffset(-1.5)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">-1.5</button>
-                                <button type="button" onclick="window.setPresetOffset(0)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-slate-400">0</button>
-                                <button type="button" onclick="window.setPresetOffset(1.5)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">+1.5</button>
-                                <button type="button" onclick="window.setPresetOffset(2.0)" class="h-7 rounded-lg bg-appbg hover:bg-slate-800 border border-slate-800 text-[10px] font-mono text-slate-300">+2.0</button>
-                            </div>
+                            <button type="button" onclick="window.setPresetOffset(-2.0)" class="h-7 px-1.5 rounded bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-300">-2.0</button>
+                            <button type="button" onclick="window.setPresetOffset(-1.5)" class="h-7 px-1.5 rounded bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-300">-1.5</button>
+                            <input type="number" id="inputBrokerOffset" value="0" step="any" oninput="window.onBrokerOffsetChanged()" class="flex-1 min-w-0 h-7 bg-appbg border border-slate-700 rounded text-center font-mono text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-500">
+                            <button type="button" onclick="window.setPresetOffset(1.5)" class="h-7 px-1.5 rounded bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-300">+1.5</button>
+                            <button type="button" onclick="window.setPresetOffset(2.0)" class="h-7 px-1.5 rounded bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-300">+2.0</button>
                         </div>
                     </div>
                 </section>
@@ -412,22 +404,52 @@
                     </div>
                 </section>
 
-                <!-- 2B. LIVE HTML5 CANVAS CANDLESTICK CHART -->
-                <section class="panel-card rounded-xl p-3 flex-1 min-h-[240px] lg:min-h-0 flex flex-col gap-2">
-                    <div class="flex items-center justify-between gap-2 shrink-0">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-white">Grafik Candlestick Live</span>
-                            <span id="signalDirectionTitle" class="text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">MEMUAT...</span>
+                <!-- 2B. INTERACTIVE TRADINGVIEW & AI SIGNAL CANDLESTICK CHART -->
+                <section class="panel-card rounded-xl p-2.5 flex-1 min-h-[280px] lg:min-h-0 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1.5">
+                            <!-- Mode Switch: TradingView vs AI Canvas -->
+                            <div class="flex items-center bg-appbg p-0.5 rounded-lg border border-slate-700">
+                                <button type="button" id="btnChartModeTv" onclick="window.switchChartMode('tv')" class="h-6 px-2 rounded text-[10px] font-extrabold bg-blue-600 text-white transition flex items-center gap-1">
+                                    <span>TradingView Live</span>
+                                </button>
+                                <button type="button" id="btnChartModeCanvas" onclick="window.switchChartMode('canvas')" class="h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition">
+                                    <span>Level AI</span>
+                                </button>
+                            </div>
+                            <span id="signalDirectionTitle" class="text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">MEMUAT...</span>
                         </div>
-                        <div class="flex items-center gap-2.5 text-[10px] font-mono">
-                            <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-0.5 bg-cyan-400 inline-block"></span>EMA9</span>
-                            <span class="flex items-center gap-1 text-purple-400"><span class="w-2 h-0.5 bg-purple-400 inline-block"></span>EMA21</span>
-                            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-0.5 bg-amber-400 inline-block"></span>EMA50</span>
+
+                        <!-- TradingView Gold Feed Toggle & Fullscreen Login Link -->
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btnToggleGoldFeed" onclick="window.toggleTvGoldFeed()" title="Ganti sumber chart Emas antara OANDA:XAUUSD dan BINANCE:PAXGUSDT" class="h-6 px-2 rounded bg-appbg hover:bg-slate-800 border border-slate-700 text-[10px] font-mono font-bold text-amber-300 transition">
+                                Feed: <span id="tvSymbolBadge">OANDA:XAUUSD</span>
+                            </button>
+                            <a id="btnOpenTvFullscreen" href="https://www.tradingview.com/chart/?symbol=OANDA:XAUUSD" target="_blank" rel="noopener noreferrer" title="Buka & Login Akun TradingView di jendela penuh" class="h-6 px-2 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-[10px] font-bold text-blue-300 flex items-center gap-1 transition">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                <span>Login TV</span>
+                            </a>
                         </div>
                     </div>
 
-                    <div class="flex-1 w-full bg-appbg rounded-lg border border-slate-800 overflow-hidden relative min-h-[190px]">
-                        <canvas id="scalpCandlestickCanvas" class="w-full h-full block"></canvas>
+                    <!-- Chart Viewport Container -->
+                    <div class="flex-1 w-full bg-appbg rounded-lg border border-slate-800 overflow-hidden relative min-h-[220px]">
+                        <!-- Mode A: Official TradingView Interactive Chart Widget -->
+                        <div id="tvWidgetContainer" class="w-full h-full">
+                            <div id="tradingview_advanced_chart" class="w-full h-full"></div>
+                        </div>
+
+                        <!-- Mode B: Local AI Signal Overlay Canvas -->
+                        <div id="aiCanvasContainer" class="hidden w-full h-full relative">
+                            <div class="absolute top-2 left-2 z-10 flex items-center gap-2 bg-appbg/85 backdrop-blur-sm px-2 py-1 rounded border border-slate-800 text-[9px] font-mono">
+                                <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-0.5 bg-cyan-400 inline-block"></span>EMA9</span>
+                                <span class="flex items-center gap-1 text-purple-400"><span class="w-2 h-0.5 bg-purple-400 inline-block"></span>EMA21</span>
+                                <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-0.5 bg-amber-400 inline-block"></span>EMA50</span>
+                            </div>
+                            <canvas id="scalpCandlestickCanvas" class="w-full h-full block"></canvas>
+                        </div>
                     </div>
                 </section>
 
@@ -686,16 +708,12 @@
                 <h2 class="text-base font-extrabold text-white">Panduan Singkat Scalping Pro</h2>
                 <div class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
                     <div class="p-3.5 rounded-xl bg-appbg border border-slate-800">
-                        <strong class="text-emerald-400 block mb-1">1. Mode Auto-Pilot Penuh (Aktifkan Semua)</strong>
-                        <p>Seluruh otomasi telah diaktifkan otomatis: pembaruan harga <strong>8 detik</strong>, sinkronisasi lot langsung, <strong>Buffer SL Aman</strong>, peringatan suara lembut saat muncul sinyal <strong>EKSEKUSI BUY/SELL MARKET SEKARANG!</strong>, serta pencatatan riwayat otomatis.</p>
+                        <strong class="text-cyan-400 block mb-1">2. Grafik Interaktif &amp; Login Akun TradingView</strong>
+                        <p>Gunakan tab <strong>TradingView Live</strong> untuk menggambar trendline/Fibonacci, mengubah indikator, atau masuk ke akun TradingView Anda melalui menu profil di pojok kiri atas widget (atau klik tombol <strong>Login TV</strong> jika browser memblokir cookie pihak ketiga). Gunakan tab <strong>Level AI</strong> untuk melihat garis proyeksi <em>Entry, SL, TP1</em> otomatis.</p>
                     </div>
                     <div class="p-3.5 rounded-xl bg-appbg border border-slate-800">
-                        <strong class="text-cyan-400 block mb-1">2. Aturan Jam Sesi WIB &amp; Kelayakan Scalping</strong>
-                        <p>Waktu terbaik adalah <strong>Golden Time (19.00–23.00 WIB)</strong> saat sesi London dan New York tumpang tindih. Hindari entry pada <strong>Zona Rollover (03.00–06.30 WIB)</strong> karena spread MT5 melebar tajam.</p>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-appbg border border-slate-800">
-                        <strong class="text-amber-400 block mb-1">3. Market Langsung vs Limit Order</strong>
-                        <p>Jika harga masih dekat dengan EMA 9/21 (&le; 0.35 ATR), kotak <strong>Tanda Eksekusi Langsung</strong> berkedip hijau/merah—Anda bisa langsung menekan <strong>BUY/SELL MARKET LANGSUNG</strong>.</p>
+                        <strong class="text-amber-400 block mb-1">3. Aturan Jam Sesi WIB &amp; Market Langsung</strong>
+                        <p>Waktu terbaik adalah <strong>Golden Time (19.00–23.00 WIB)</strong> saat sesi London dan New York tumpang tindih. Jika harga masih dekat dengan EMA 9/21 (&le; 0.35 ATR), kotak <strong>Tanda Eksekusi Langsung</strong> berkedip hijau/merah—Anda bisa langsung menekan <strong>BUY/SELL MARKET LANGSUNG</strong>.</p>
                     </div>
                 </div>
             </section>
@@ -760,8 +778,8 @@
                 <button type="button" onclick="window.toggleHelpModal(false)" class="min-h-[36px] min-w-[36px] rounded-lg bg-cardalt text-slate-300 hover:text-white font-bold">✕</button>
             </div>
             <ol class="list-decimal list-inside space-y-2 text-xs text-slate-300 leading-relaxed">
-                <li><strong>Auto-Pilot Semua Aktif:</strong> Pembaruan grafik &amp; indikator berjalan otomatis setiap <strong>8 detik</strong>, Buffer SL Aman aktif otomatis, lot tersinkron otomatis, dan alarm suara lembut berbunyi saat muncul peluang eksekusi langsung.</li>
-                <li><strong>Sumber Data Pasar:</strong> Gunakan <em>1. Live Gratis (Binance)</em> untuk Emas Proxy (PAXGUSDT) &amp; Kripto, <em>2. Twelve Data</em> untuk XAU/USD &amp; Forex, atau <em>3. Simulasi Offline</em>.</li>
+                <li><strong>Auto-Pilot Semua Aktif:</strong> Pembaruan harga &amp; indikator berjalan otomatis setiap <strong>8 detik</strong>, Buffer SL Aman aktif otomatis, lot tersinkron otomatis, dan alarm suara lembut berbunyi saat muncul peluang eksekusi langsung.</li>
+                <li><strong>Login Akun TradingView:</strong> Proses login akun TradingView dilakukan langsung melalui jendela resmi <em>tradingview.com</em> di dalam widget chart (atau via tombol <strong>Login TV</strong> di atas grafik). Aplikasi ini tidak pernah meminta atau menyimpan kata sandi TradingView Anda.</li>
                 <li><strong>Tanda Eksekusi Langsung:</strong> Saat muncul sinyal hijau <strong>EKSEKUSI BUY MARKET SEKARANG!</strong> atau merah <strong>EKSEKUSI SELL MARKET SEKARANG!</strong>, segera tekan tombol eksekusi atau salin level SL/TP1 ke MT5 Anda.</li>
             </ol>
             <button type="button" onclick="window.toggleHelpModal(false)" class="w-full min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">Mengerti, Tutup</button>
@@ -781,140 +799,30 @@
             'use strict';
 
             // -----------------------------------------------------------------
-            // 1. SAFE STORAGE HELPER
+            // 4A. MASTER AUTO-PILOT ACTIVATOR ("AKTIFKAN SEMUA")
             // -----------------------------------------------------------------
-            const memoryStore = {};
-            function storeGet(key, fallback) {
-                try {
-                    const val = window.localStorage.getItem(key);
-                    return val !== null ? val : (key in memoryStore ? memoryStore[key] : fallback);
-                } catch (e) {
-                    return (key in memoryStore) ? memoryStore[key] : fallback;
-                }
-            }
-            function storeSet(key, value) {
-                memoryStore[key] = String(value);
-                try {
-                    window.localStorage.setItem(key, String(value));
-                } catch (e) {}
-            }
-            function storeRemove(key) {
-                delete memoryStore[key];
-                try {
-                    window.localStorage.removeItem(key);
-                } catch (e) {}
-            }
+            window.activateAllFeatures = function (notify) {
+                state.safeSlBuffer = true;
+                state.soundEnabled = true;
+                state.chartMode = 'tv';
+                storeSet(STORAGE_KEYS.SL_BUFFER, '1');
+                storeSet(STORAGE_KEYS.SOUND_ON, '1');
+                storeSet(STORAGE_KEYS.CHART_MODE, 'tv');
 
-            const STORAGE_KEYS = {
-                SOURCE: 'scalp_pro_source',
-                BINANCE_SYM: 'scalp_pro_binance_sym',
-                TWELVE_SYM: 'scalp_pro_twelve_sym',
-                SIM_SYM: 'scalp_pro_sim_sym',
-                TWELVE_KEY: 'scalp_pro_twelve_key',
-                TIMEFRAME: 'scalp_pro_tf',
-                OFFSETS: 'scalp_pro_offsets',
-                SL_BUFFER: 'scalp_pro_sl_buffer',
-                ACC_TYPE: 'scalp_pro_acc_type',
-                MODAL: 'scalp_pro_modal',
-                RISK_PCT: 'scalp_pro_risk_pct',
-                SOUND_ON: 'scalp_pro_sound_on',
-                HISTORY: 'scalp_pro_history',
-                OPEN_POS: 'scalp_pro_open_pos'
+                const chkSl = document.getElementById('chkSafeSlBuffer');
+                if (chkSl) chkSl.checked = true;
+
+                updateSoundButtonUI();
+                window.switchChartMode('tv');
+                updateTradingViewWidget(true);
+                startAutoRefreshLoop();
+                fetchMarketAndAnalyze();
+
+                if (notify) {
+                    playBeepTone('buy');
+                    showToast('Semua fitur aktif penuh: TradingView Live, Auto-Refresh 8d, Buffer SL & Alert Suara!');
+                }
             };
-
-            // -----------------------------------------------------------------
-            // 2. APPLICATION STATE (ALL AUTO-PILOT FEATURES ENABLED BY DEFAULT)
-            // -----------------------------------------------------------------
-            const REFRESH_INTERVAL_SEC = 8;
-            const state = {
-                source: 'binance',
-                binanceSymbol: 'PAXGUSDT',
-                twelveSymbol: 'XAU/USD',
-                simSymbol: 'XAUUSD',
-                twelveApiKey: '',
-                timeframe: '5m',
-                offsetsMap: {},
-                safeSlBuffer: true,
-                soundEnabled: true,
-                accType: 'standard',
-                modalBalance: 1000,
-                riskPct: 2,
-                countdown: REFRESH_INTERVAL_SEC,
-                timerId: null,
-                simTickId: null,
-                candles: [],
-                latestAnalysis: null,
-                openPositions: [],
-                lastInstantState: 'NONE',
-                lastAutoLoggedKey: ''
-            };
-
-            function activeSymbol() {
-                if (state.source === 'binance') return state.binanceSymbol;
-                if (state.source === 'twelvedata') return state.twelveSymbol;
-                return state.simSymbol;
-            }
-
-            function getSymbolConfig(sym) {
-                const s = (sym || '').toUpperCase();
-                if (s.includes('XAU') || s.includes('PAXG')) {
-                    return { decimals: 2, pipSize: 0.1, pipValStd: 10, basePrice: 3025.00, stepVol: 2.2 };
-                }
-                if (s.includes('BTC')) {
-                    return { decimals: 2, pipSize: 1.0, pipValStd: 1, basePrice: 88500.00, stepVol: 95.0 };
-                }
-                if (s.includes('ETH')) {
-                    return { decimals: 2, pipSize: 0.1, pipValStd: 1, basePrice: 2450.00, stepVol: 4.5 };
-                }
-                if (s.includes('SOL') || s.includes('BNB')) {
-                    return { decimals: 2, pipSize: 0.01, pipValStd: 1, basePrice: 165.00, stepVol: 0.65 };
-                }
-                if (s.includes('JPY')) {
-                    return { decimals: 3, pipSize: 0.01, pipValStd: 6.8, basePrice: 149.500, stepVol: 0.045 };
-                }
-                if (s.includes('XRP') || s.includes('DOGE')) {
-                    return { decimals: 4, pipSize: 0.0001, pipValStd: 1, basePrice: 0.6200, stepVol: 0.003 };
-                }
-                return { decimals: 5, pipSize: 0.0001, pipValStd: 10, basePrice: 1.08500, stepVol: 0.00035 };
-            }
-
-            // -----------------------------------------------------------------
-            // 3. WEB AUDIO API SOFT SIGNAL ALERT & MASTER AUTO-PILOT ACTIVATOR
-            // -----------------------------------------------------------------
-            let audioCtx = null;
-            function playSignalChime(type) {
-                if (!state.soundEnabled) return;
-                try {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContextClass) return;
-                    if (!audioCtx) audioCtx = new AudioContextClass();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-
-                    if (type === 'BUY') {
-                        osc.frequency.setValueAtTime(587.33, now); // D5
-                        osc.frequency.setValueAtTime(880.00, now + 0.12); // A5
-                    } else {
-                        osc.frequency.setValueAtTime(659.25, now); // E5
-                        osc.frequency.setValueAtTime(440.00, now + 0.12); // A4
-                    }
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.34);
-                } catch (e) {
-                    // Browser autoplay policy until first user click
-                }
-            }
 
             function updateSoundButtonUI() {
                 const btn = document.getElementById('btnSoundToggle');
@@ -925,14 +833,14 @@
 
                 if (state.soundEnabled) {
                     btn.className = 'h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/45 text-[11px] font-bold text-emerald-300 flex items-center gap-1 transition';
-                    onIcon.classList.remove('hidden');
-                    offIcon.classList.add('hidden');
-                    lbl.textContent = 'Suara ON';
+                    if (onIcon) onIcon.classList.remove('hidden');
+                    if (offIcon) offIcon.classList.add('hidden');
+                    if (lbl) lbl.textContent = 'Suara ON';
                 } else {
                     btn.className = 'h-8 px-2.5 rounded-lg bg-cardalt hover:bg-slate-700 active:scale-95 border border-slate-700 text-[11px] font-bold text-slate-400 flex items-center gap-1 transition';
-                    onIcon.classList.add('hidden');
-                    offIcon.classList.remove('hidden');
-                    lbl.textContent = 'Suara OFF';
+                    if (onIcon) onIcon.classList.add('hidden');
+                    if (offIcon) offIcon.classList.remove('hidden');
+                    if (lbl) lbl.textContent = 'Suara OFF';
                 }
             }
 
@@ -941,1381 +849,207 @@
                 storeSet(STORAGE_KEYS.SOUND_ON, state.soundEnabled ? '1' : '0');
                 updateSoundButtonUI();
                 if (state.soundEnabled) {
-                    playSignalChime('BUY');
-                    showToast('Alert suara sinyal aktif!');
+                    playBeepTone('buy');
+                    showToast('Suara Alert Sinyal Diaktifkan');
                 } else {
-                    showToast('Alert suara dimatikan (Mute).');
+                    showToast('Suara Alert Dimatikan');
                 }
             };
 
-            window.activateAllFeatures = function (notifyUser) {
-                state.safeSlBuffer = true;
-                state.soundEnabled = true;
-                state.countdown = REFRESH_INTERVAL_SEC;
-
-                storeSet(STORAGE_KEYS.SL_BUFFER, '1');
-                storeSet(STORAGE_KEYS.SOUND_ON, '1');
-
-                const chk = document.getElementById('checkSafeSlBuffer');
-                if (chk) chk.checked = true;
-
-                updateSoundButtonUI();
-                if (notifyUser) {
-                    playSignalChime('BUY');
-                    fetchMarketAndAnalyze();
-                    showToast('AUTO-PILOT SEMUA AKTIF: Refresh 8s, Buffer SL, Suara & Auto-Riwayat siap!');
-                }
-            };
-
-            // -----------------------------------------------------------------
-            // 4. UI TOAST & MODAL HELPERS
-            // -----------------------------------------------------------------
-            let toastTimeout = null;
-            function showToast(msg) {
-                const box = document.getElementById('toastBanner');
-                const txt = document.getElementById('toastText');
-                if (!box || !txt) return;
-                txt.textContent = msg;
-                box.classList.remove('hidden');
-                if (toastTimeout) clearTimeout(toastTimeout);
-                toastTimeout = setTimeout(() => {
-                    box.classList.add('hidden');
-                }, 2800);
+            function playBeepTone(type) {
+                if (!state.soundEnabled) return;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(type === 'sell' ? 520 : 780, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(type === 'sell' ? 390 : 1040, ctx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.19);
+                } catch (e) {}
             }
 
-            window.toggleHelpModal = function (open) {
-                const modal = document.getElementById('helpModalBackdrop');
-                if (!modal) return;
-                modal.classList.toggle('hidden', !open);
-            };
-
-            window.toggleHistoryModal = function (open) {
-                const modal = document.getElementById('historyModalBackdrop');
-                if (!modal) return;
-                if (open) {
-                    renderHistoryList();
-                    modal.classList.remove('hidden');
-                } else {
-                    modal.classList.add('hidden');
-                }
-            };
-
-            window.switchMainView = function (viewName) {
-                const views = ['Sinyal', 'Kalkulator', 'Riwayat'];
-                views.forEach(v => {
-                    const page = document.getElementById('page' + v);
-                    const navBtn = document.getElementById('navTab' + v);
-                    if (page) {
-                        page.classList.toggle('hidden', v !== viewName);
-                    }
-                    if (navBtn) {
-                        navBtn.className = v === viewName
-                            ? 'min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 transition'
-                            : 'min-h-[48px] flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition';
-                    }
-                });
-                if (viewName === 'Sinyal' && state.latestAnalysis) {
-                    setTimeout(() => drawCandlestickChart(state.latestAnalysis), 40);
-                }
-            };
-
             // -----------------------------------------------------------------
-            // 5. SUMBER DATA PASAR TABS & SYMBOL SELECTION
+            // 4B. TRADINGVIEW INTERACTIVE WIDGET & CHART MODE SWITCHER
             // -----------------------------------------------------------------
-            window.selectDataSource = function (sourceKey) {
-                state.source = sourceKey;
-                storeSet(STORAGE_KEYS.SOURCE, sourceKey);
-
-                const tabBin = document.getElementById('tabSourceBinance');
-                const tabTlv = document.getElementById('tabSourceTwelve');
-                const tabSim = document.getElementById('tabSourceSimulasi');
-
-                const panBin = document.getElementById('panelSourceBinance');
-                const panTlv = document.getElementById('panelSourceTwelve');
-                const panSim = document.getElementById('panelSourceSimulasi');
-
-                const inactiveTabClass = 'min-h-[44px] px-2 py-1.5 rounded-lg border border-slate-700 bg-cardalt hover:border-slate-500 text-left transition flex flex-col justify-center';
-
-                tabBin.className = sourceKey === 'binance'
-                    ? 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-500/15 text-left transition flex flex-col justify-center'
-                    : inactiveTabClass;
-                tabBin.querySelector('span').className = sourceKey === 'binance'
-                    ? 'text-[11px] font-extrabold text-emerald-400 leading-tight'
-                    : 'text-[11px] font-extrabold text-slate-200 leading-tight';
-
-                tabTlv.className = sourceKey === 'twelvedata'
-                    ? 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-blue-500 bg-blue-500/15 text-left transition flex flex-col justify-center'
-                    : inactiveTabClass;
-                tabTlv.querySelector('span').className = sourceKey === 'twelvedata'
-                    ? 'text-[11px] font-extrabold text-blue-400 leading-tight'
-                    : 'text-[11px] font-extrabold text-slate-200 leading-tight';
-
-                tabSim.className = sourceKey === 'simulasi'
-                    ? 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 border-amber-500 bg-amber-500/15 text-left transition flex flex-col justify-center'
-                    : inactiveTabClass;
-                tabSim.querySelector('span').className = sourceKey === 'simulasi'
-                    ? 'text-[11px] font-extrabold text-amber-400 leading-tight'
-                    : 'text-[11px] font-extrabold text-slate-200 leading-tight';
-
-                panBin.classList.toggle('hidden', sourceKey !== 'binance');
-                panTlv.classList.toggle('hidden', sourceKey !== 'twelvedata');
-                panSim.classList.toggle('hidden', sourceKey !== 'simulasi');
-
-                highlightSymbolPills();
-                syncOffsetControls();
-                fetchMarketAndAnalyze();
-            };
-
-            function highlightSymbolPills() {
-                document.querySelectorAll('.sym-pill-binance').forEach(btn => {
-                    const active = btn.getAttribute('data-sym') === state.binanceSymbol;
-                    btn.className = active
-                        ? 'sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition truncate'
-                        : 'sym-pill-binance min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate';
-                });
-                document.querySelectorAll('.sym-pill-twelve').forEach(btn => {
-                    const active = btn.getAttribute('data-sym') === state.twelveSymbol;
-                    btn.className = active
-                        ? 'sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/50 transition'
-                        : 'sym-pill-twelve min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
-                });
-                document.querySelectorAll('.sym-pill-sim').forEach(btn => {
-                    const active = btn.getAttribute('data-sym') === state.simSymbol;
-                    btn.className = active
-                        ? 'sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/50 transition'
-                        : 'sym-pill-sim min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-appbg text-slate-300 border border-slate-700 hover:border-slate-500 transition';
-                });
+            function resolveTradingViewSymbol(sym) {
+                const s = String(sym || '').trim().toUpperCase();
+                if (s === 'PAXGUSDT' || s === 'XAU/USD' || s === 'XAUUSD') {
+                    return state.tvGoldFeed || 'OANDA:XAUUSD';
+                }
+                if (s.includes('/')) {
+                    return 'FX:' + s.replace('/', '');
+                }
+                if (s === 'EURUSD' || s === 'GBPUSD' || s === 'USDJPY' || s === 'GBPJPY') {
+                    return 'OANDA:' + s;
+                }
+                if (s === 'BTCUSD') return 'BINANCE:BTCUSDT';
+                if (s.endsWith('USDT')) return 'BINANCE:' + s;
+                return 'BINANCE:BTCUSDT';
             }
 
-            window.selectSymbol = function (sym) {
-                const clean = String(sym || '').trim().toUpperCase();
-                if (!clean) return;
-                if (state.source === 'binance') {
-                    state.binanceSymbol = clean;
-                    storeSet(STORAGE_KEYS.BINANCE_SYM, clean);
-                } else if (state.source === 'twelvedata') {
-                    state.twelveSymbol = clean;
-                    storeSet(STORAGE_KEYS.TWELVE_SYM, clean);
-                } else {
-                    state.simSymbol = clean;
-                    storeSet(STORAGE_KEYS.SIM_SYM, clean);
+            function resolveTradingViewInterval(tf) {
+                const map = { '1m': '1', '5m': '5', '15m': '15', '1h': '60', '4h': '240' };
+                return map[tf] || '5';
+            }
+
+            function updateTradingViewWidget(forceReload) {
+                const sym = activeSymbol();
+                const tvSym = resolveTradingViewSymbol(sym);
+                const tvInt = resolveTradingViewInterval(state.timeframe);
+
+                const badge = document.getElementById('tvSymbolBadge');
+                const fsLink = document.getElementById('btnOpenTvFullscreen');
+                const goldBtn = document.getElementById('btnToggleGoldFeed');
+
+                if (badge) badge.textContent = tvSym;
+                if (fsLink) {
+                    fsLink.href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}&interval=${encodeURIComponent(tvInt)}`;
                 }
+
+                const isGold = sym === 'PAXGUSDT' || sym === 'XAU/USD' || sym === 'XAUUSD';
+                if (goldBtn) {
+                    goldBtn.title = isGold
+                        ? 'Klik untuk beralih antara OANDA:XAUUSD dan BINANCE:PAXGUSDT'
+                        : 'Simbol aktif pada grafik TradingView';
+                }
+
+                const widgetKey = `${tvSym}_${tvInt}`;
+                if (!forceReload && state.lastTvKey === widgetKey) return;
+                state.lastTvKey = widgetKey;
+
+                const container = document.getElementById('tradingview_advanced_chart');
+                if (!container) return;
+                container.innerHTML = '';
+
+                if (typeof window.TradingView !== 'undefined' && typeof window.TradingView.widget === 'function') {
+                    try {
+                        new window.TradingView.widget({
+                            autosize: true,
+                            symbol: tvSym,
+                            interval: tvInt,
+                            timezone: 'Asia/Jakarta',
+                            theme: 'dark',
+                            style: '1',
+                            locale: 'id',
+                            toolbar_bg: '#090d16',
+                            enable_publishing: false,
+                            withdateranges: true,
+                            hide_side_toolbar: false,
+                            hide_top_toolbar: false,
+                            allow_symbol_change: true,
+                            save_image: true,
+                            details: false,
+                            hotlist: false,
+                            calendar: false,
+                            studies: [
+                                'MASimple@tv-basicstudies',
+                                'MAExp@tv-basicstudies',
+                                'RSI@tv-basicstudies'
+                            ],
+                            container_id: 'tradingview_advanced_chart'
+                        });
+                    } catch (e) {
+                        container.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center p-4 text-center text-xs text-slate-400 gap-2">
+                            <span>Gagal memuat widget TradingView secara inline.</span>
+                            <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">Buka &amp; Login TradingView</a>
+                        </div>`;
+                    }
+                } else {
+                    container.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center p-4 text-center text-xs text-slate-400 gap-2">
+                        <span>Skrip TradingView sedang dimuat atau terblokir jaringan.</span>
+                        <button type="button" onclick="window.switchChartMode('canvas')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Gunakan Grafik Level AI</button>
+                    </div>`;
+                }
+            }
+
+            window.toggleTvGoldFeed = function () {
+                const sym = activeSymbol();
+                if (sym === 'PAXGUSDT' || sym === 'XAU/USD' || sym === 'XAUUSD') {
+                    state.tvGoldFeed = state.tvGoldFeed === 'OANDA:XAUUSD' ? 'BINANCE:PAXGUSDT' : 'OANDA:XAUUSD';
+                    storeSet(STORAGE_KEYS.TV_GOLD_FEED, state.tvGoldFeed);
+                    updateTradingViewWidget(true);
+                    showToast(`Chart Emas TradingView beralih ke ${state.tvGoldFeed}`);
+                } else {
+                    showToast(`Chart aktif: ${resolveTradingViewSymbol(sym)}`);
+                }
+            };
+
+            window.switchChartMode = function (mode) {
+                state.chartMode = mode;
+                storeSet(STORAGE_KEYS.CHART_MODE, mode);
+
+                const btnTv = document.getElementById('btnChartModeTv');
+                const btnCan = document.getElementById('btnChartModeCanvas');
+                const tvBox = document.getElementById('tvWidgetContainer');
+                const canBox = document.getElementById('aiCanvasContainer');
+
+                if (mode === 'tv') {
+                    btnTv.className = 'h-6 px-2 rounded text-[10px] font-extrabold bg-blue-600 text-white transition flex items-center gap-1';
+                    btnCan.className = 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
+                    tvBox.classList.remove('hidden');
+                    canBox.classList.add('hidden');
+                    updateTradingViewWidget(false);
+                } else {
+                    btnCan.className = 'h-6 px-2 rounded text-[10px] font-extrabold bg-emerald-600 text-white transition';
+                    btnTv.className = 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition flex items-center gap-1';
+                    canBox.classList.remove('hidden');
+                    tvBox.classList.add('hidden');
+                    if (state.latestAnalysis) {
+                        setTimeout(() => drawCandlestickChart(state.latestAnalysis), 30);
+                    }
+                }
+            };
+// ... existing code ... -->
                 highlightSymbolPills();
                 syncOffsetControls();
+                updateTradingViewWidget(false);
                 fetchMarketAndAnalyze();
             };
-
-            window.applyCustomSymbol = function (src) {
-                if (src === 'binance') {
-                    const val = (document.getElementById('inputCustomBinance').value || '').trim().toUpperCase();
-                    if (!val) {
-                        showToast('Ketik simbol pair Binance terlebih dahulu.');
-                        return;
-                    }
-                    window.selectSymbol(val);
-                    showToast(`Memuat ${val}...`);
-                } else if (src === 'twelvedata') {
-                    const val = (document.getElementById('inputCustomTwelve').value || '').trim().toUpperCase();
-                    if (!val) {
-                        showToast('Ketik simbol Forex/Gold terlebih dahulu.');
-                        return;
-                    }
-                    window.selectSymbol(val);
-                    showToast(`Memuat ${val}...`);
-                }
-            };
-
-            window.saveAndLoadTwelveKey = function () {
-                const keyVal = (document.getElementById('inputTwelveApiKey').value || '').trim();
-                if (!keyVal) {
-                    showToast('Masukkan API Key Twelve Data terlebih dahulu.');
-                    return;
-                }
-                state.twelveApiKey = keyVal;
-                storeSet(STORAGE_KEYS.TWELVE_KEY, keyVal);
-                showToast('API Key Twelve Data disimpan!');
+// ... existing code ... -->
+                highlightSymbolPills();
+                syncOffsetControls();
+                updateTradingViewWidget(false);
                 fetchMarketAndAnalyze();
             };
-
-            window.clearTwelveKey = function () {
-                state.twelveApiKey = '';
-                document.getElementById('inputTwelveApiKey').value = '';
-                storeRemove(STORAGE_KEYS.TWELVE_KEY);
-                showToast('API Key dihapus.');
-                if (state.source === 'twelvedata') fetchMarketAndAnalyze();
-            };
-
-            window.selectTimeframe = function (tf) {
-                state.timeframe = tf;
-                storeSet(STORAGE_KEYS.TIMEFRAME, tf);
+// ... existing code ... -->
                 document.querySelectorAll('.tf-btn').forEach(btn => {
                     const active = btn.getAttribute('data-tf') === tf;
                     btn.className = active
                         ? 'tf-btn h-7 rounded text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition'
                         : 'tf-btn h-7 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition';
                 });
+                updateTradingViewWidget(false);
                 fetchMarketAndAnalyze();
             };
-
-            // -----------------------------------------------------------------
-            // 6. MT5 OFFSET & BUFFER CONTROLS
-            // -----------------------------------------------------------------
-            function syncOffsetControls() {
-                const sym = activeSymbol();
-                const savedVal = parseFloat(state.offsetsMap[sym]);
-                const val = Number.isFinite(savedVal) ? savedVal : 0;
-                const mainInp = document.getElementById('inputBrokerOffset');
-                const hdrInp = document.getElementById('inputBrokerOffsetHeader');
-                if (mainInp) mainInp.value = val;
-                if (hdrInp) hdrInp.value = val;
-                document.getElementById('badgeOffsetActive').textContent = (val >= 0 ? '+' : '') + val.toFixed(2);
-                document.getElementById('checkSafeSlBuffer').checked = state.safeSlBuffer;
-            }
-
-            window.syncOffsetFromHeader = function () {
-                const hdrInp = document.getElementById('inputBrokerOffsetHeader');
-                const mainInp = document.getElementById('inputBrokerOffset');
-                if (hdrInp && mainInp) {
-                    mainInp.value = hdrInp.value;
-                    window.onOffsetOrBufferUpdate();
-                }
-            };
-
-            window.onOffsetOrBufferUpdate = function () {
-                const sym = activeSymbol();
-                const val = parseFloat(document.getElementById('inputBrokerOffset').value) || 0;
-                const hdrInp = document.getElementById('inputBrokerOffsetHeader');
-                if (hdrInp) hdrInp.value = val;
-
-                state.offsetsMap[sym] = val;
-                storeSet(STORAGE_KEYS.OFFSETS, JSON.stringify(state.offsetsMap));
-
-                state.safeSlBuffer = document.getElementById('checkSafeSlBuffer').checked;
-                storeSet(STORAGE_KEYS.SL_BUFFER, state.safeSlBuffer ? '1' : '0');
-
-                document.getElementById('badgeOffsetActive').textContent = (val >= 0 ? '+' : '') + val.toFixed(2);
-                if (state.candles.length > 0) runTechnicalEngine(state.candles);
-            };
-
-            window.setPresetOffset = function (val) {
-                document.getElementById('inputBrokerOffset').value = val;
-                window.onOffsetOrBufferUpdate();
-                showToast(`Offset MT5 diatur ke ${val >= 0 ? '+' : ''}${val}`);
-            };
-
-            // -----------------------------------------------------------------
-            // 7. MARKET DATA FETCHERS (MULTI-ENDPOINT FALLBACK & SIMULATION)
-            // -----------------------------------------------------------------
-            function setNetworkAlert(msg) {
-                const box = document.getElementById('networkAlertBox');
-                const txt = document.getElementById('networkAlertText');
-                if (!msg) {
-                    box.classList.add('hidden');
-                } else {
-                    txt.textContent = msg;
-                    box.classList.remove('hidden');
-                }
-            }
-
-            function updateHeaderStatus(modeType, labelText) {
-                const dot = document.getElementById('statusDot');
-                const lbl = document.getElementById('statusLabel');
-                const badge = document.getElementById('activeEndpointBadge');
-
-                lbl.textContent = labelText;
-                badge.textContent = labelText;
-
-                if (modeType === 'online') {
-                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
-                    lbl.className = 'font-mono font-bold text-emerald-400 truncate';
-                } else if (modeType === 'twelve') {
-                    dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-pulse shrink-0';
-                    lbl.className = 'font-mono font-bold text-blue-400 truncate';
-                } else {
-                    dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-                    lbl.className = 'font-mono font-bold text-amber-400 truncate';
-                }
-            }
-
-            async function fetchWithTimeout(url, timeoutMs) {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), timeoutMs);
-                try {
-                    const res = await fetch(url, { signal: controller.signal });
-                    clearTimeout(timer);
-                    return res;
-                } catch (err) {
-                    clearTimeout(timer);
-                    throw err;
-                }
-            }
-
-            async function fetchBinanceCandles(symbol, interval) {
-                const endpoints = [
-                    'https://data-api.binance.vision/api/v3/klines',
-                    'https://api1.binance.com/api/v3/klines',
-                    'https://api3.binance.com/api/v3/klines',
-                    'https://api.binance.com/api/v3/klines'
-                ];
-                for (let i = 0; i < endpoints.length; i++) {
-                    try {
-                        const url = `${endpoints[i]}?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=80`;
-                        const res = await fetchWithTimeout(url, 6000);
-                        if (!res.ok) continue;
-                        const data = await res.json();
-                        if (Array.isArray(data) && data.length >= 30) {
-                            return data.map(k => ({
-                                time: k[0],
-                                open: parseFloat(k[1]),
-                                high: parseFloat(k[2]),
-                                low: parseFloat(k[3]),
-                                close: parseFloat(k[4])
-                            }));
-                        }
-                    } catch (e) {
-                        // Try next endpoint
-                    }
-                }
-                throw new Error('Semua server Binance tidak merespons');
-            }
-
-            async function fetchTwelveDataCandles(symbol, tf, apiKey) {
-                const tfMap = { '1m': '1min', '5m': '5min', '15m': '15min', '1h': '1h', '4h': '4h' };
-                const interval = tfMap[tf] || '5min';
-                const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=80&apikey=${encodeURIComponent(apiKey)}`;
-                const res = await fetchWithTimeout(url, 6000);
-                const data = await res.json();
-                if (data.status === 'error' || !Array.isArray(data.values)) {
-                    throw new Error(data.message || 'Gagal memuat data Twelve Data');
-                }
-                return data.values.slice().reverse().map(v => ({
-                    time: new Date(v.datetime).getTime() || Date.now(),
-                    open: parseFloat(v.open),
-                    high: parseFloat(v.high),
-                    low: parseFloat(v.low),
-                    close: parseFloat(v.close)
-                }));
-            }
-
-            function buildRealisticCandles(symbol, count) {
-                const cfg = getSymbolConfig(symbol);
-                const list = [];
-                let price = cfg.basePrice * (0.996 + Math.random() * 0.008);
-                const trendBias = (Math.random() - 0.48) * 0.34;
-                const now = Date.now();
-                for (let i = count; i > 0; i--) {
-                    const move = (Math.random() - 0.5 + trendBias) * cfg.stepVol;
-                    const open = price;
-                    const close = Math.max(cfg.pipSize * 5, open + move);
-                    const wickUp = Math.random() * cfg.stepVol * 0.65;
-                    const wickDn = Math.random() * cfg.stepVol * 0.65;
-                    const high = Math.max(open, close) + wickUp;
-                    const low = Math.min(open, close) - wickDn;
-                    list.push({
-                        time: now - i * 300000,
-                        open,
-                        high,
-                        low,
-                        close
-                    });
-                    price = close;
-                }
-                list._sym = symbol;
-                return list;
-            }
-
-            function tickSimulatedCandle() {
-                if (state.source !== 'simulasi' || state.candles.length === 0) return;
-                const cfg = getSymbolConfig(activeSymbol());
-                const last = state.candles[state.candles.length - 1];
-                const jitter = (Math.random() - 0.5) * cfg.stepVol * 0.45;
-                last.close = Math.max(cfg.pipSize * 5, last.close + jitter);
-                if (last.close > last.high) last.high = last.close;
-                if (last.close < last.low) last.low = last.close;
-                runTechnicalEngine(state.candles);
-            }
-
-            window.regenerateSimulationScenario = function () {
-                const sym = activeSymbol();
-                state.candles = buildRealisticCandles(sym, 80);
-                runTechnicalEngine(state.candles);
-                showToast(`Skenario pasar baru untuk ${sym} dibuat!`);
-            };
-
-            async function fetchMarketAndAnalyze() {
-                const icon = document.getElementById('refreshSvgIcon');
-                if (icon) icon.classList.add('is-spinning');
-
-                const sym = activeSymbol();
-                try {
-                    if (state.source === 'simulasi') {
-                        setNetworkAlert('');
-                        updateHeaderStatus('sim', `Simulasi Offline (${sym})`);
-                        if (state.candles.length === 0 || state.candles._sym !== sym) {
-                            state.candles = buildRealisticCandles(sym, 80);
-                        }
-                        runTechnicalEngine(state.candles);
-                    } else if (state.source === 'twelvedata') {
-                        if (!state.twelveApiKey) {
-                            setNetworkAlert('API Key Twelve Data belum diisi. Menampilkan simulasi sementara hingga API Key Anda disimpan.');
-                            updateHeaderStatus('sim', `Simulasi Sementara (${sym})`);
-                            if (state.candles.length === 0 || state.candles._sym !== sym) {
-                                state.candles = buildRealisticCandles(sym, 80);
-                            }
-                            runTechnicalEngine(state.candles);
-                        } else {
-                            const candles = await fetchTwelveDataCandles(sym, state.timeframe, state.twelveApiKey);
-                            setNetworkAlert('');
-                            updateHeaderStatus('twelve', `Twelve Data (${sym})`);
-                            state.candles = candles;
-                            runTechnicalEngine(candles);
-                        }
-                    } else {
-                        const candles = await fetchBinanceCandles(sym, state.timeframe);
-                        setNetworkAlert('');
-                        updateHeaderStatus('online', `Online Live (${sym})`);
-                        state.candles = candles;
-                        runTechnicalEngine(candles);
-                    }
-                } catch (err) {
-                    setNetworkAlert(`Jaringan/API (${err.message}). Otomatis beralih ke simulasi real-time agar tetap berjalan.`);
-                    updateHeaderStatus('sim', `Fallback Simulasi (${sym})`);
-                    if (state.candles.length === 0) {
-                        state.candles = buildRealisticCandles(sym, 80);
-                    }
-                    runTechnicalEngine(state.candles);
-                } finally {
-                    if (icon) icon.classList.remove('is-spinning');
-                    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    const deskTime = document.getElementById('desktopUpdateTime');
-                    if (deskTime) deskTime.textContent = nowStr;
-                    state.countdown = REFRESH_INTERVAL_SEC;
-                }
-            }
-
-            window.triggerManualRefresh = function () {
-                fetchMarketAndAnalyze();
-            };
-
-            // -----------------------------------------------------------------
-            // 8. TECHNICAL ENGINE (EMA 9/21/50, RSI 14, ATR 14, WIB SESSION)
-            // -----------------------------------------------------------------
-            function calcEMA(values, period) {
-                const k = 2 / (period + 1);
-                const out = [values[0]];
-                for (let i = 1; i < values.length; i++) {
-                    out.push(values[i] * k + out[i - 1] * (1 - k));
-                }
-                return out;
-            }
-
-            function calcRSI(closes, period) {
-                if (closes.length <= period) return 50;
-                let gains = 0, losses = 0;
-                for (let i = closes.length - period; i < closes.length; i++) {
-                    const diff = closes[i] - closes[i - 1];
-                    if (diff >= 0) gains += diff;
-                    else losses -= diff;
-                }
-                if (losses === 0) return 100;
-                const rs = (gains / period) / (losses / period);
-                return 100 - (100 / (1 + rs));
-            }
-
-            function calcATR(candles, period) {
-                if (candles.length <= period) return 0;
-                let sum = 0;
-                for (let i = candles.length - period; i < candles.length; i++) {
-                    const c = candles[i];
-                    const prevClose = candles[i - 1].close;
-                    const tr = Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose));
-                    sum += tr;
-                }
-                return sum / period;
-            }
-
-            function detectWibSession() {
-                const now = new Date();
-                const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-                const wib = new Date(utcMs + 7 * 3600000);
-                const h = wib.getHours();
-                const m = wib.getMinutes();
-                const totalMin = h * 60 + m;
-
-                const hh = String(h).padStart(2, '0');
-                const mm = String(m).padStart(2, '0');
-                document.getElementById('wibClockText').textContent = `${hh}:${mm} WIB`;
-
-                // 03:00 - 06:30 WIB -> Rollover Danger Zone
-                if (totalMin >= 180 && totalMin < 390) {
-                    return { name: 'Zona Rollover', score: 0, isDanger: true };
-                }
-                // 19:00 - 23:00 WIB -> Golden Time London-NY Overlap
-                if (totalMin >= 1140 && totalMin < 1380) {
-                    return { name: 'Golden Time LDN-NY', score: 35, isDanger: false };
-                }
-                // 14:00 - 19:00 WIB -> London Session
-                if (totalMin >= 840 && totalMin < 1140) {
-                    return { name: 'Sesi Eropa / London', score: 28, isDanger: false };
-                }
-                // 07:00 - 14:00 WIB -> Asia Session
-                if (totalMin >= 420 && totalMin < 840) {
-                    return { name: 'Sesi Asia (Tokyo)', score: 20, isDanger: false };
-                }
-                // 23:00 - 03:00 WIB -> Late NY Session
-                return { name: 'Sesi NY Akhir', score: 18, isDanger: false };
-            }
-
-            function runTechnicalEngine(rawCandles) {
-                const sym = activeSymbol();
-                const cfg = getSymbolConfig(sym);
-                const dec = cfg.decimals;
-                const offset = parseFloat(state.offsetsMap[sym]) || 0;
-
-                const candles = rawCandles.map(c => ({
-                    time: c.time,
-                    open: c.open + offset,
-                    high: c.high + offset,
-                    low: c.low + offset,
-                    close: c.close + offset
-                }));
-
-                const closes = candles.map(c => c.close);
-                const ema9Arr = calcEMA(closes, 9);
-                const ema21Arr = calcEMA(closes, 21);
-                const ema50Arr = calcEMA(closes, 50);
-
-                const lastIdx = closes.length - 1;
-                const livePrice = closes[lastIdx];
-                const ema9 = ema9Arr[lastIdx];
-                const ema21 = ema21Arr[lastIdx];
-                const ema50 = ema50Arr[lastIdx];
-                const rsi = calcRSI(closes, 14);
-                const atr = calcATR(candles, 14);
-
-                const recent = candles.slice(-24);
-                const swingHigh = Math.max(...recent.map(c => c.high));
-                const swingLow = Math.min(...recent.map(c => c.low));
-
-                // Update Technical Indicator Readouts
-                document.getElementById('indEma9').textContent = ema9.toFixed(dec);
-                document.getElementById('indEma21').textContent = ema21.toFixed(dec);
-                document.getElementById('indEma50').textContent = ema50.toFixed(dec);
-                document.getElementById('indRsi14').textContent = rsi.toFixed(1);
-                document.getElementById('indAtr14').textContent = atr.toFixed(dec);
-                document.getElementById('indSwingLow').textContent = swingLow.toFixed(dec);
-                document.getElementById('indSwingHigh').textContent = swingHigh.toFixed(dec);
-
-                // A. SCALPING SUITABILITY EVALUATION
-                const sessionInfo = detectWibSession();
-                const atrPips = atr / cfg.pipSize;
-                const minAtrPips = (sym.includes('XAU') || sym.includes('PAXG')) ? 8 : 3;
-                const isVolHealthy = atrPips >= minAtrPips;
-                const volScore = isVolHealthy ? 25 : 10;
-
-                const isBullTrend = ema9 > ema21 && ema21 > ema50;
-                const isBearTrend = ema9 < ema21 && ema21 < ema50;
-                const isTrending = isBullTrend || isBearTrend;
-                const trendScore = isTrending ? 25 : 14;
-
-                const distToHigh = Math.abs(swingHigh - livePrice);
-                const distToLow = Math.abs(livePrice - swingLow);
-                const minSrRoom = Math.min(distToHigh, distToLow);
-                const hasSrRoom = minSrRoom >= atr * 0.65;
-                const srScore = hasSrRoom ? 15 : 6;
-
-                const totalScalpScore = sessionInfo.isDanger ? 15 : Math.min(100, sessionInfo.score + volScore + trendScore + srScore);
-
-                document.getElementById('pillarSessionTitle').textContent = sessionInfo.name;
-                const hdrSession = document.getElementById('headerSessionBadge');
-                if (hdrSession) hdrSession.textContent = `• ${sessionInfo.name}`;
-
-                document.getElementById('pillarAtrTitle').textContent = `${atrPips.toFixed(1)} Pips`;
-                document.getElementById('pillarEmaTitle').textContent = isBullTrend ? 'Uptrend' : (isBearTrend ? 'Downtrend' : 'Sideways');
-                document.getElementById('pillarSrTitle').textContent = hasSrRoom ? 'Ruang Lega' : 'Mepet S/R';
-
-                const suitBanner = document.getElementById('scalpSuitabilityBanner');
-                const suitTitle = document.getElementById('scalpVerdictTitle');
-                const suitScoreEl = document.getElementById('scalpVerdictScore');
-                const stratBadge = document.getElementById('badgeStrategyMode');
-
-                stratBadge.textContent = isTrending ? 'Trend Pullback' : 'Range Bounce';
-                suitScoreEl.textContent = `Skor: ${totalScalpScore}/100`;
-
-                if (sessionInfo.isDanger || totalScalpScore < 45) {
-                    suitBanner.className = 'panel-card verdict-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    suitTitle.className = 'text-base sm:text-lg font-extrabold tracking-tight text-rose-400 mt-1 truncate';
-                    suitTitle.textContent = 'TIDAK PAS — HINDARI ENTRY';
-                    suitScoreEl.className = 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-rose-400 border border-slate-700';
-                } else if (totalScalpScore >= 72) {
-                    suitBanner.className = 'panel-card verdict-buy rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    suitTitle.className = 'text-base sm:text-lg font-extrabold tracking-tight text-emerald-400 mt-1 truncate';
-                    suitTitle.textContent = 'PAS UNTUK SCALPING';
-                    suitScoreEl.className = 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-emerald-400 border border-slate-700';
-                } else {
-                    suitBanner.className = 'panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    suitTitle.className = 'text-base sm:text-lg font-extrabold tracking-tight text-amber-400 mt-1 truncate';
-                    suitTitle.textContent = 'KURANG PAS / SELEKTIF';
-                    suitScoreEl.className = 'text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-appbg text-amber-400 border border-slate-700';
-                }
-
-                // B. DIRECTIONAL SIGNAL & ENTRY / SL / TP1 / TP2
-                let bias = 'WAIT';
-                let verdictLabel = 'WAIT / TUNGGU';
-                let confidence = 54;
-
-                if (!sessionInfo.isDanger) {
-                    if (isBullTrend && rsi >= 48 && rsi <= 72) {
-                        bias = 'BUY';
-                        verdictLabel = rsi >= 56 ? 'STRONG BUY' : 'BUY SCALP';
-                        confidence = Math.min(92, 68 + Math.round((rsi - 48) * 0.8));
-                    } else if (isBearTrend && rsi <= 52 && rsi >= 28) {
-                        bias = 'SELL';
-                        verdictLabel = rsi <= 44 ? 'STRONG SELL' : 'SELL SCALP';
-                        confidence = Math.min(92, 68 + Math.round((52 - rsi) * 0.8));
-                    } else if (!isTrending && rsi <= 34) {
-                        bias = 'BUY';
-                        verdictLabel = 'BUY BOUNCE';
-                        confidence = 67;
-                    } else if (!isTrending && rsi >= 66) {
-                        bias = 'SELL';
-                        verdictLabel = 'SELL BOUNCE';
-                        confidence = 67;
-                    }
-                }
-
-                const bufferAdd = state.safeSlBuffer ? (cfg.pipSize * 20) : 0;
-                const slDistBase = Math.max(atr * 1.2, cfg.pipSize * 12) + bufferAdd;
-
-                let entry = livePrice;
-                let sl = livePrice - slDistBase;
-                let tp1 = livePrice + slDistBase * 1.5;
-                let tp2 = livePrice + slDistBase * 2.3;
-                let entryHeading = 'AREA ENTRY';
-
-                if (bias === 'BUY') {
-                    entry = isTrending ? Math.min(livePrice, (ema9 + ema21) / 2) : Math.max(swingLow + cfg.pipSize * 3, livePrice - atr * 0.25);
-                    sl = entry - slDistBase;
-                    tp1 = entry + slDistBase * 1.5;
-                    tp2 = entry + slDistBase * 2.3;
-                    entryHeading = 'BUY LIMIT / AREA';
-                } else if (bias === 'SELL') {
-                    entry = isTrending ? Math.max(livePrice, (ema9 + ema21) / 2) : Math.min(swingHigh - cfg.pipSize * 3, livePrice + atr * 0.25);
-                    sl = entry + slDistBase;
-                    tp1 = entry - slDistBase * 1.5;
-                    tp2 = entry - slDistBase * 2.3;
-                    entryHeading = 'SELL LIMIT / AREA';
-                }
-
-                const sigTitle = document.getElementById('signalDirectionTitle');
-                const sigConfTxt = document.getElementById('signalConfText');
-
-                document.getElementById('signalPairTfBadge').textContent = `${sym} • ${state.timeframe}`;
-                document.getElementById('signalLivePriceText').textContent = livePrice.toFixed(dec);
-
-                if (bias === 'BUY') {
-                    sigTitle.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
-                    sigConfTxt.className = 'text-[11px] font-mono font-bold text-emerald-400';
-                } else if (bias === 'SELL') {
-                    sigTitle.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400';
-                    sigConfTxt.className = 'text-[11px] font-mono font-bold text-rose-400';
-                } else {
-                    sigTitle.className = 'text-xs font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400';
-                    sigConfTxt.className = 'text-[11px] font-mono font-bold text-amber-400';
-                }
-
-                sigTitle.textContent = verdictLabel;
-                sigConfTxt.textContent = `Prob: ${confidence}%`;
-
-                document.getElementById('levelEntryLabel').textContent = entryHeading;
-                document.getElementById('levelSlLabel').textContent = state.safeSlBuffer ? 'SL + BUFFER' : 'STOP LOSS';
-                document.getElementById('levelEntryVal').textContent = entry.toFixed(dec);
-                document.getElementById('levelSlVal').textContent = sl.toFixed(dec);
-                document.getElementById('levelTp1Val').textContent = tp1.toFixed(dec);
-                document.getElementById('levelTp2Val').textContent = tp2.toFixed(dec);
-
-                // C. INSTANT EXECUTION BEACON, AUTO-SOUND & AUTO-HISTORY LOGGING
-                const emaMid = (ema9 + ema21) / 2;
-                const distFromEmaAtr = atr > 0 ? Math.abs(livePrice - emaMid) / atr : 0;
-                const safeInstant = !sessionInfo.isDanger && isVolHealthy && distFromEmaAtr <= 0.35;
-
-                const halfSpread = cfg.pipSize * ((sym.includes('XAU') || sym.includes('PAXG')) ? 1.5 : 0.8);
-                const bidPrice = livePrice - halfSpread;
-                const askPrice = livePrice + halfSpread;
-
-                const buyInstantSl = askPrice - slDistBase;
-                const buyInstantTp1 = askPrice + slDistBase * 1.5;
-                const sellInstantSl = bidPrice + slDistBase;
-                const sellInstantTp1 = bidPrice - slDistBase * 1.5;
-
-                document.getElementById('emaDistanceAtrLabel').textContent = `${distFromEmaAtr.toFixed(2)} ATR`;
-                document.getElementById('limitOrderPriceTag').textContent = `Limit: @ ${entry.toFixed(dec)}`;
-
-                const beaconCard = document.getElementById('instantBeaconCard');
-                const beaconDot = document.getElementById('beaconPulseDot');
-                const timingBadge = document.getElementById('execTimingBadge');
-                const beaconBox = document.getElementById('beaconActionBox');
-                const beaconHeadline = document.getElementById('beaconHeadline');
-                const beaconReason = document.getElementById('beaconReasonText');
-                const beaconIcon = document.getElementById('beaconIconBadge');
-
-                const btnBuy = document.getElementById('btnExecBuyMarket');
-                const btnSell = document.getElementById('btnExecSellMarket');
-                const buyDirectTag = document.getElementById('buyDirectTag');
-                const sellDirectTag = document.getElementById('sellDirectTag');
-
-                btnBuy.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 active:scale-[0.98] p-2.5 text-left shadow-md border border-emerald-400/35 transition relative overflow-hidden';
-                btnSell.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-[0.98] p-2.5 text-left shadow-md border border-rose-400/35 transition relative overflow-hidden';
-                buyDirectTag.classList.add('hidden');
-                sellDirectTag.classList.add('hidden');
-
-                let currentInstantCode = 'WAIT';
-
-                if (sessionInfo.isDanger || totalScalpScore < 45) {
-                    currentInstantCode = 'STOP';
-                    beaconCard.className = 'panel-card verdict-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-rose-500 shrink-0';
-                    timingBadge.textContent = 'JANGAN ENTRY';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
-                    beaconBox.className = 'p-2.5 rounded-xl bg-appbg/90 border border-rose-500/40 flex items-center justify-between gap-2';
-                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-rose-400 leading-snug';
-                    beaconHeadline.textContent = 'TAHAN — HINDARI EKSEKUSI!';
-                    beaconReason.textContent = sessionInfo.isDanger
-                        ? 'Zona Rollover (03.00–06.30 WIB): Spread MT5 melebar ekstrem.'
-                        : 'Volatilitas terlalu tipis atau ruang gerak mentok Support/Resistance.';
-                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0 text-rose-400 font-extrabold text-xs';
-                    beaconIcon.textContent = 'STOP';
-                } else if (safeInstant && bias === 'BUY') {
-                    currentInstantCode = 'BUY';
-                    beaconCard.className = 'panel-card verdict-buy beacon-pulse-buy rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0';
-                    timingBadge.textContent = 'EKSEKUSI LANGSUNG';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/50';
-                    beaconBox.className = 'p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-400/60 flex items-center justify-between gap-2';
-                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-emerald-400 leading-snug';
-                    beaconHeadline.textContent = 'EKSEKUSI BUY MARKET SEKARANG!';
-                    beaconReason.textContent = `Harga menempel EMA 9/21 (${distFromEmaAtr.toFixed(2)} ATR) + Uptrend aktif. Langsung tekan BUY MARKET!`;
-                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0 font-extrabold text-xs shadow-lg shadow-emerald-500/40';
-                    beaconIcon.textContent = 'BUY!';
-
-                    btnBuy.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.98] p-2.5 text-left shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-300 border border-emerald-200 transition relative overflow-hidden';
-                    buyDirectTag.classList.remove('hidden');
-                } else if (safeInstant && bias === 'SELL') {
-                    currentInstantCode = 'SELL';
-                    beaconCard.className = 'panel-card verdict-sell beacon-pulse-sell rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-rose-400 animate-ping shrink-0';
-                    timingBadge.textContent = 'EKSEKUSI LANGSUNG';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/50';
-                    beaconBox.className = 'p-2.5 rounded-xl bg-rose-950/35 border border-rose-400/60 flex items-center justify-between gap-2';
-                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-rose-400 leading-snug';
-                    beaconHeadline.textContent = 'EKSEKUSI SELL MARKET SEKARANG!';
-                    beaconReason.textContent = `Harga menempel EMA 9/21 (${distFromEmaAtr.toFixed(2)} ATR) + Downtrend aktif. Langsung tekan SELL MARKET!`;
-                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 font-extrabold text-xs shadow-lg shadow-rose-500/40';
-                    beaconIcon.textContent = 'SELL!';
-
-                    btnSell.className = 'min-h-[72px] rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 active:scale-[0.98] p-2.5 text-left shadow-lg shadow-rose-500/30 ring-2 ring-rose-300 border border-rose-200 transition relative overflow-hidden';
-                    sellDirectTag.classList.remove('hidden');
-                } else {
-                    currentInstantCode = 'WAIT';
-                    beaconCard.className = 'panel-card verdict-wait rounded-xl p-3 space-y-2 shrink-0 transition-all';
-                    beaconDot.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
-                    timingBadge.textContent = bias === 'WAIT' ? 'TUNGGU ARAH' : 'GUNAKAN LIMIT ORDER';
-                    timingBadge.className = 'text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-                    beaconBox.className = 'p-2.5 rounded-xl bg-appbg/90 border border-amber-500/40 flex items-center justify-between gap-2';
-                    beaconHeadline.className = 'text-sm sm:text-base font-extrabold tracking-tight text-amber-400 leading-snug';
-                    beaconHeadline.textContent = bias === 'WAIT'
-                        ? 'TUNGGU KONFIRMASI CANDLE'
-                        : `PASANG ${bias} LIMIT @ ${entry.toFixed(dec)}`;
-                    beaconReason.textContent = bias === 'WAIT'
-                        ? 'EMA 9/21/50 belum sejajar. Tunggu breakout Support/Resistance.'
-                        : `Harga sudah menjauh dari EMA (${distFromEmaAtr.toFixed(2)} ATR). Antre Limit agar tidak telat entry.`;
-                    beaconIcon.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400 font-extrabold text-xs';
-                    beaconIcon.textContent = bias === 'WAIT' ? 'WAIT' : 'LIMIT';
-                }
-
-                // Trigger soft audio alert & auto-save history when transitioning into BUY/SELL instant signal
-                const signalFingerprint = `${sym}_${state.timeframe}_${currentInstantCode}`;
-                if ((currentInstantCode === 'BUY' || currentInstantCode === 'SELL') && state.lastAutoLoggedKey !== signalFingerprint) {
-                    state.lastAutoLoggedKey = signalFingerprint;
-                    playSignalChime(currentInstantCode);
-                    appendHistoryItem({
-                        id: Date.now(),
-                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-                        symbol: `${sym} (${state.timeframe})`,
-                        title: `AUTO-SINYAL: EKSEKUSI ${currentInstantCode} MARKET`,
-                        isProfit: currentInstantCode === 'BUY',
-                        meta: `Harga: ${(currentInstantCode === 'BUY' ? askPrice : bidPrice).toFixed(dec)} | SL: ${(currentInstantCode === 'BUY' ? buyInstantSl : sellInstantSl).toFixed(dec)} | TP1: ${(currentInstantCode === 'BUY' ? buyInstantTp1 : sellInstantTp1).toFixed(dec)}`
-                    });
-                } else if (currentInstantCode !== 'BUY' && currentInstantCode !== 'SELL') {
-                    state.lastAutoLoggedKey = '';
-                }
-
-                document.getElementById('sellBtnBidPrice').textContent = bidPrice.toFixed(dec);
-                document.getElementById('sellBtnSlTp').textContent = `SL: ${sellInstantSl.toFixed(dec)} | TP1: ${sellInstantTp1.toFixed(dec)}`;
-                document.getElementById('buyBtnAskPrice').textContent = askPrice.toFixed(dec);
-                document.getElementById('buyBtnSlTp').textContent = `SL: ${buyInstantSl.toFixed(dec)} | TP1: ${buyInstantTp1.toFixed(dec)}`;
-
-                state.latestAnalysis = {
-                    symbol: sym,
-                    timeframe: state.timeframe,
-                    bias,
-                    verdictLabel,
-                    livePrice,
-                    bidPrice,
-                    askPrice,
-                    buyInstantSl,
-                    buyInstantTp1,
-                    sellInstantSl,
-                    sellInstantTp1,
-                    entry,
-                    sl,
-                    tp1,
-                    tp2,
-                    decimals: dec,
-                    candles,
-                    ema9Arr,
-                    ema21Arr,
-                    ema50Arr
-                };
-
-                // Auto-Sync Calculator & Recalculate Lot
-                document.getElementById('calcActivePairBadge').textContent = sym;
-                document.getElementById('inputCalcEntry').value = entry.toFixed(dec);
-                document.getElementById('inputCalcSl').value = sl.toFixed(dec);
-                window.recalculateLot();
-
+// ... existing code ... -->
                 renderOpenPositions();
-                drawCandlestickChart(state.latestAnalysis);
-            }
-
-            // -----------------------------------------------------------------
-            // 9. LOT & RISK CALCULATOR (AUTO-SYNCED)
-            // -----------------------------------------------------------------
-            window.setAccountType = function (type) {
-                state.accType = type;
-                storeSet(STORAGE_KEYS.ACC_TYPE, type);
-
-                const isStd = type === 'standard';
-                document.getElementById('btnQuickStd').className = isStd
-                    ? 'h-6 px-2 rounded text-[10px] font-bold bg-blue-600 text-white transition'
-                    : 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
-                document.getElementById('btnQuickCent').className = !isStd
-                    ? 'h-6 px-2 rounded text-[10px] font-bold bg-amber-600 text-white transition'
-                    : 'h-6 px-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
-
-                document.getElementById('btnCalcStd').className = isStd
-                    ? 'min-h-[42px] rounded-lg text-xs font-bold bg-blue-600 text-white transition'
-                    : 'min-h-[42px] rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-                document.getElementById('btnCalcCent').className = !isStd
-                    ? 'min-h-[42px] rounded-lg text-xs font-bold bg-amber-600 text-white transition'
-                    : 'min-h-[42px] rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-
-                const lbl = isStd ? 'Modal ($ USD)' : 'Modal (USC)';
-                document.getElementById('lblQuickModal').textContent = lbl;
-                document.getElementById('lblCalcModal').textContent = isStd ? 'Modal Akun ($ USD)' : 'Modal Akun (USC / Cent)';
-
-                window.recalculateLot();
-                renderOpenPositions();
-            };
-
-            window.setRiskProfile = function (pct, key) {
-                state.riskPct = pct;
-                storeSet(STORAGE_KEYS.RISK_PCT, pct);
-                document.getElementById('inputCalcRisk').value = pct;
-
-                const styles = {
-                    safe: 'h-8 px-1.5 rounded-lg border border-emerald-500/60 bg-emerald-500/15 text-center transition',
-                    std: 'h-8 px-1.5 rounded-lg border border-cyan-500/60 bg-cyan-500/15 text-center transition',
-                    agg: 'h-8 px-1.5 rounded-lg border border-amber-500/60 bg-amber-500/15 text-center transition'
-                };
-                const base = 'h-8 px-1.5 rounded-lg border border-slate-700 bg-appbg text-center transition opacity-80 hover:opacity-100';
-
-                document.getElementById('btnRiskSafe').className = key === 'safe' ? styles.safe : base;
-                document.getElementById('btnRiskStd').className = key === 'std' ? styles.std : base;
-                document.getElementById('btnRiskAgg').className = key === 'agg' ? styles.agg : base;
-
-                window.recalculateLot();
-            };
-
-            window.syncBalanceFromQuick = function () {
-                const val = parseFloat(document.getElementById('inputQuickModal').value) || 0;
-                state.modalBalance = val;
-                storeSet(STORAGE_KEYS.MODAL, val);
-                document.getElementById('inputCalcModal').value = val;
-                window.recalculateLot();
-            };
-
-            window.onCalcInputChanged = function () {
-                const val = parseFloat(document.getElementById('inputCalcModal').value) || 0;
-                const risk = parseFloat(document.getElementById('inputCalcRisk').value) || 1;
-                state.modalBalance = val;
-                state.riskPct = risk;
-                storeSet(STORAGE_KEYS.MODAL, val);
-                storeSet(STORAGE_KEYS.RISK_PCT, risk);
-                document.getElementById('inputQuickModal').value = val;
-                window.recalculateLot();
-            };
-
-            window.recalculateLot = function () {
-                const cfg = getSymbolConfig(activeSymbol());
-                const isCent = state.accType === 'cent';
-                const unit = isCent ? 'USC ' : '$';
-
-                const modal = parseFloat(document.getElementById('inputCalcModal').value) || 0;
-                const riskPct = parseFloat(document.getElementById('inputCalcRisk').value) || 0;
-                const entry = parseFloat(document.getElementById('inputCalcEntry').value) || 0;
-                const sl = parseFloat(document.getElementById('inputCalcSl').value) || 0;
-
-                const slPips = Math.abs(entry - sl) / cfg.pipSize;
-                const riskBudget = modal * (riskPct / 100);
-                const pipVal = isCent ? (cfg.pipValStd / 100) : cfg.pipValStd;
-
-                const rawLot = (slPips > 0 && pipVal > 0) ? (riskBudget / (slPips * pipVal)) : 0;
-                const safeLot = rawLot > 0 ? Math.max(0.01, rawLot) : 0.01;
-                const actualLoss = safeLot * slPips * pipVal;
-                const tp1Profit = actualLoss * 1.5;
-                const tp2Profit = actualLoss * 2.3;
-
-                document.getElementById('quickLotValue').textContent = `${safeLot.toFixed(2)} Lot`;
-                document.getElementById('quickMaxLossValue').textContent = `-${unit}${actualLoss.toFixed(2)}`;
-                document.getElementById('quickTp1Value').textContent = `+${unit}${tp1Profit.toFixed(2)}`;
-                document.getElementById('quickTp2Value').textContent = `+${unit}${tp2Profit.toFixed(2)}`;
-
-                const bulletTxt = document.getElementById('quickBulletRuleText');
-                if (safeLot >= 0.04) {
-                    bulletTxt.textContent = `1 peluru ${safeLot.toFixed(2)} Lot, atau 2 layer x ${(safeLot / 2).toFixed(2)} Lot.`;
-                } else if (safeLot >= 0.02) {
-                    bulletTxt.textContent = `1 peluru utama ${safeLot.toFixed(2)} Lot, atau 2 layer x 0.01 Lot.`;
-                } else {
-                    bulletTxt.textContent = `Maksimal 1 peluru saja 0.01 Lot (jangan ditambah layer).`;
-                }
-
-                document.getElementById('sellBtnLotBadge').textContent = `${safeLot.toFixed(2)} Lot`;
-                document.getElementById('buyBtnLotBadge').textContent = `${safeLot.toFixed(2)} Lot`;
-
-                document.getElementById('calcSlPipsLabel').textContent = `${slPips.toFixed(1)} Pips`;
-                document.getElementById('calcOutLot').textContent = safeLot.toFixed(2);
-                document.getElementById('calcOutLoss').textContent = `-${unit}${actualLoss.toFixed(2)}`;
-                document.getElementById('calcOutTp1').textContent = `+${unit}${tp1Profit.toFixed(2)}`;
-                document.getElementById('calcOutTp2').textContent = `+${unit}${tp2Profit.toFixed(2)}`;
-            };
-
-            // -----------------------------------------------------------------
-            // 10. ONE-TAP COPY, OPEN POSITIONS & HISTORY LOGGING
-            // -----------------------------------------------------------------
-            window.copyPriceElement = function (elId, label) {
-                const el = document.getElementById(elId);
-                if (!el) return;
-                const text = el.textContent.trim();
-                if (!text || text === '--') return;
-
-                const temp = document.createElement('textarea');
-                temp.value = text;
-                temp.style.position = 'fixed';
-                temp.style.opacity = '0';
-                document.body.appendChild(temp);
-                temp.select();
-                try {
-                    document.execCommand('copy');
-                    showToast(`${label} (${text}) disalin ke clipboard!`);
-                } catch (e) {
-                    showToast(`Angka ${label}: ${text}`);
-                }
-                document.body.removeChild(temp);
-            };
-
-            function getOpenPositions() {
-                try {
-                    return JSON.parse(storeGet(STORAGE_KEYS.OPEN_POS, '[]')) || [];
-                } catch (e) {
-                    return [];
+                if (state.chartMode === 'canvas') {
+                    drawCandlestickChart(state.latestAnalysis);
                 }
             }
-
-            function saveOpenPositions(list) {
-                state.openPositions = list;
-                storeSet(STORAGE_KEYS.OPEN_POS, JSON.stringify(list));
-            }
-
-            window.openSimulatedOrder = function (side) {
-                const a = state.latestAnalysis;
-                if (!a) {
-                    showToast('Data harga belum siap.');
-                    return;
-                }
-                const lot = Math.max(0.01, parseFloat(document.getElementById('calcOutLot').textContent) || 0.01);
-                const isBuy = side === 'BUY';
-                const openPrice = isBuy ? a.askPrice : a.bidPrice;
-                const sl = isBuy ? a.buyInstantSl : a.sellInstantSl;
-                const tp = isBuy ? a.buyInstantTp1 : a.sellInstantTp1;
-
-                const pos = {
-                    id: Date.now(),
-                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-                    symbol: a.symbol,
-                    side,
-                    lot,
-                    openPrice,
-                    sl,
-                    tp,
-                    decimals: a.decimals
-                };
-
-                const list = getOpenPositions();
-                list.unshift(pos);
-                saveOpenPositions(list.slice(0, 15));
-                renderOpenPositions();
-                playSignalChime(side);
-                showToast(`Order ${side} MARKET ${lot.toFixed(2)} Lot @ ${openPrice.toFixed(a.decimals)} dibuka!`);
-            };
-
-            window.closeSimulatedOrder = function (posId) {
-                const list = getOpenPositions();
-                const target = list.find(p => p.id === posId);
-                const remaining = list.filter(p => p.id !== posId);
-                saveOpenPositions(remaining);
-
-                if (target) {
-                    const cfg = getSymbolConfig(target.symbol);
-                    const isCent = state.accType === 'cent';
-                    const pipVal = isCent ? (cfg.pipValStd / 100) : cfg.pipValStd;
-                    const curPrice = (state.latestAnalysis && state.latestAnalysis.symbol === target.symbol)
-                        ? state.latestAnalysis.livePrice
-                        : target.openPrice;
-                    const diff = target.side === 'BUY' ? (curPrice - target.openPrice) : (target.openPrice - curPrice);
-                    const pnl = (diff / cfg.pipSize) * pipVal * target.lot;
-                    const unit = isCent ? 'USC ' : '$';
-                    const pnlStr = `${pnl >= 0 ? '+' : '-'}${unit}${Math.abs(pnl).toFixed(2)}`;
-
-                    appendHistoryItem({
-                        id: Date.now(),
-                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-                        symbol: target.symbol,
-                        title: `CLOSED ${target.side} (${target.lot.toFixed(2)} Lot) • ${pnlStr}`,
-                        isProfit: pnl >= 0,
-                        meta: `Open: ${target.openPrice.toFixed(target.decimals)} → Close: ${curPrice.toFixed(target.decimals)}`
-                    });
-                    showToast(`Posisi ditutup (${pnlStr}) & masuk ke Riwayat.`);
-                }
-                renderOpenPositions();
-            };
-
-            function renderOpenPositions() {
-                const wrap = document.getElementById('openPositionsContainer');
-                const countBadge = document.getElementById('openPosCountBadge');
-                const totalEl = document.getElementById('openPosTotalFloating');
-                if (!wrap) return;
-
-                const list = getOpenPositions();
-                countBadge.textContent = `${list.length} Aktif`;
-
-                const isCent = state.accType === 'cent';
-                const unit = isCent ? 'USC ' : '$';
-
-                if (list.length === 0) {
-                    totalEl.textContent = `Floating: ${unit}0.00`;
-                    totalEl.className = 'text-[11px] font-mono font-extrabold text-slate-400';
-                    wrap.innerHTML = `<div class="p-2.5 rounded-xl bg-appbg border border-dashed border-slate-800 text-center text-[10px] text-slate-500">Belum ada posisi aktif. Tekan <strong>SELL/BUY MARKET LANGSUNG</strong> di atas untuk memantau floating P/L.</div>`;
-                    return;
-                }
-
-                let totalPnl = 0;
-                const curSym = activeSymbol();
-                const curLive = state.latestAnalysis ? state.latestAnalysis.livePrice : null;
-
-                wrap.innerHTML = list.map(p => {
-                    const cfg = getSymbolConfig(p.symbol);
-                    const pipVal = isCent ? (cfg.pipValStd / 100) : cfg.pipValStd;
-                    const refPrice = (p.symbol === curSym && curLive !== null) ? curLive : p.openPrice;
-                    const diff = p.side === 'BUY' ? (refPrice - p.openPrice) : (p.openPrice - refPrice);
-                    const pips = diff / cfg.pipSize;
-                    const pnl = pips * pipVal * p.lot;
-                    totalPnl += pnl;
-
-                    const isPos = pnl >= 0;
-                    const sideCls = p.side === 'BUY'
-                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                        : 'bg-rose-500/20 text-rose-400 border-rose-500/40';
-
-                    return `
-                        <div class="p-2 rounded-xl bg-appbg border border-slate-800 flex items-center justify-between gap-2 text-xs">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 rounded font-mono font-extrabold text-[9px] border ${sideCls}">${p.side} ${p.lot.toFixed(2)}</span>
-                                    <span class="font-mono font-bold text-white text-[11px] truncate">${p.symbol}</span>
-                                    <span class="text-[10px] font-mono text-slate-400">@ ${p.openPrice.toFixed(p.decimals)}</span>
-                                </div>
-                                <div class="text-[9px] font-mono text-slate-400 truncate mt-0.5">
-                                    SL: <span class="text-rose-400">${p.sl.toFixed(p.decimals)}</span> • TP1: <span class="text-emerald-400">${p.tp.toFixed(p.decimals)}</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <div class="text-right">
-                                    <span class="font-mono font-extrabold text-xs ${isPos ? 'text-emerald-400' : 'text-rose-400'} block">${isPos ? '+' : '-'}${unit}${Math.abs(pnl).toFixed(2)}</span>
-                                    <span class="text-[9px] font-mono text-slate-500">${pips >= 0 ? '+' : ''}${pips.toFixed(1)}p</span>
-                                </div>
-                                <button type="button" onclick="window.closeSimulatedOrder(${p.id})" class="h-7 px-2 rounded-lg bg-cardalt hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 transition">
-                                    Tutup
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                const isTotPos = totalPnl >= 0;
-                totalEl.textContent = `Floating: ${isTotPos ? '+' : '-'}${unit}${Math.abs(totalPnl).toFixed(2)}`;
-                totalEl.className = `text-[11px] font-mono font-extrabold ${isTotPos ? 'text-emerald-400' : 'text-rose-400'}`;
-            }
-
-            function getHistoryList() {
-                try {
-                    return JSON.parse(storeGet(STORAGE_KEYS.HISTORY, '[]')) || [];
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            function appendHistoryItem(item) {
-                const list = getHistoryList();
-                list.unshift(item);
-                storeSet(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 35)));
-                renderHistoryList();
-            }
-
-            window.logCurrentSignalToHistory = function () {
-                const a = state.latestAnalysis;
-                if (!a) return;
-                appendHistoryItem({
-                    id: Date.now(),
-                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-                    symbol: `${a.symbol} (${a.timeframe})`,
-                    title: a.verdictLabel,
-                    isProfit: a.bias === 'BUY',
-                    meta: `Entry: ${a.entry.toFixed(a.decimals)} | SL: ${a.sl.toFixed(a.decimals)} | TP1: ${a.tp1.toFixed(a.decimals)}`
-                });
-                showToast('Sinyal berhasil disimpan ke Riwayat!');
-            };
-
-            window.clearAllHistory = function () {
-                storeSet(STORAGE_KEYS.HISTORY, '[]');
-                renderHistoryList();
-                showToast('Semua riwayat telah dihapus.');
-            };
-
-            function renderHistoryList() {
-                const container = document.getElementById('historyListContainer');
-                const modalContainer = document.getElementById('desktopHistoryModalList');
-                const headerCount = document.getElementById('headerHistoryCount');
-                const list = getHistoryList();
-
-                if (headerCount) headerCount.textContent = list.length;
-
-                const htmlContent = list.length === 0
-                    ? `<div class="p-4 rounded-xl bg-appbg border border-dashed border-slate-800 text-center text-xs text-slate-500">Belum ada sinyal atau transaksi tersimpan.</div>`
-                    : list.map(item => `
-                        <div class="p-3 rounded-xl bg-appbg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-mono font-bold text-white">${item.symbol}</span>
-                                    <span class="font-bold ${item.isProfit ? 'text-emerald-400' : 'text-rose-400'}">${item.title}</span>
-                                </div>
-                                <div class="text-[11px] font-mono text-slate-400 mt-0.5">${item.meta}</div>
-                            </div>
-                            <span class="text-[10px] font-mono text-slate-500 shrink-0">Pukul ${item.time}</span>
-                        </div>
-                    `).join('');
-
-                if (container) container.innerHTML = htmlContent;
-                if (modalContainer) modalContainer.innerHTML = htmlContent;
-            }
-
-            // -----------------------------------------------------------------
-            // 11. HTML5 CANVAS CANDLESTICK & EMA OVERLAY RENDERER
-            // -----------------------------------------------------------------
-            function drawCandlestickChart(analysis) {
-                const canvas = document.getElementById('scalpCandlestickCanvas');
-                if (!canvas || !analysis || !analysis.candles) return;
-
-                const dpr = window.devicePixelRatio || 1;
-                const rect = canvas.getBoundingClientRect();
-                if (rect.width === 0 || rect.height === 0) return;
-
-                canvas.width = rect.width * dpr;
-                canvas.height = rect.height * dpr;
-                const ctx = canvas.getContext('2d');
-                ctx.scale(dpr, dpr);
-
-                const w = rect.width;
-                const h = rect.height;
-                ctx.clearRect(0, 0, w, h);
-
-                const sliceCount = 50;
-                const candles = analysis.candles.slice(-sliceCount);
-                const ema9 = analysis.ema9Arr.slice(-sliceCount);
-                const ema21 = analysis.ema21Arr.slice(-sliceCount);
-                const ema50 = analysis.ema50Arr.slice(-sliceCount);
-
-                const allValues = [];
-                candles.forEach(c => { allValues.push(c.high, c.low); });
-                allValues.push(analysis.entry, analysis.sl, analysis.tp1);
-
-                const maxP = Math.max(...allValues);
-                const minP = Math.min(...allValues);
-                const pad = (maxP - minP) * 0.1 || 1;
-                const topP = maxP + pad;
-                const botP = minP - pad;
-
-                const rightMargin = 64;
-                const chartW = w - rightMargin;
-                const chartH = h - 16;
-
-                const toY = (price) => 8 + ((topP - price) / (topP - botP)) * chartH;
-
-                ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
-                ctx.lineWidth = 1;
-                ctx.font = '10px "JetBrains Mono", monospace';
-                ctx.fillStyle = '#94a3b8';
-
-                for (let g = 0; g <= 4; g++) {
-                    const priceLvl = topP - ((topP - botP) * (g / 4));
-                    const y = toY(priceLvl);
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(chartW, y);
-                    ctx.stroke();
-                    ctx.fillText(priceLvl.toFixed(analysis.decimals), chartW + 4, y + 3);
-                }
-
-                const drawLevelLine = (price, color, tag) => {
-                    const y = toY(price);
-                    ctx.save();
-                    ctx.strokeStyle = color;
-                    ctx.setLineDash([4, 4]);
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(chartW, y);
-                    ctx.stroke();
-                    ctx.restore();
-
-                    ctx.fillStyle = color;
-                    ctx.fillRect(chartW + 2, y - 7, rightMargin - 4, 14);
-                    ctx.fillStyle = '#090d16';
-                    ctx.font = 'bold 9px "JetBrains Mono", monospace';
-                    ctx.fillText(tag, chartW + 5, y + 3);
-                };
-
-                drawLevelLine(analysis.sl, '#fb7185', 'SL');
-                drawLevelLine(analysis.tp1, '#34d399', 'TP1');
-                drawLevelLine(analysis.entry, '#60a5fa', 'ENT');
-
-                const stepX = chartW / candles.length;
-                const bodyW = Math.max(3, stepX * 0.62);
-
-                candles.forEach((c, idx) => {
-                    const cx = idx * stepX + stepX / 2;
-                    const isBull = c.close >= c.open;
-                    const color = isBull ? '#10b981' : '#f43f5e';
-
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath();
-                    ctx.moveTo(cx, toY(c.high));
-                    ctx.lineTo(cx, toY(c.low));
-                    ctx.stroke();
-
-                    const yOpen = toY(c.open);
-                    const yClose = toY(c.close);
-                    const rectY = Math.min(yOpen, yClose);
-                    const rectH = Math.max(1.5, Math.abs(yClose - yOpen));
-
-                    ctx.fillStyle = color;
-                    ctx.fillRect(cx - bodyW / 2, rectY, bodyW, rectH);
-                });
-
-                const drawLineSeries = (arr, color) => {
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    arr.forEach((val, idx) => {
-                        const cx = idx * stepX + stepX / 2;
-                        const cy = toY(val);
-                        if (idx === 0) ctx.moveTo(cx, cy);
-                        else ctx.lineTo(cx, cy);
-                    });
-                    ctx.stroke();
-                };
-
-                drawLineSeries(ema50, '#fbbf24');
-                drawLineSeries(ema21, '#c084fc');
-                drawLineSeries(ema9, '#22d3ee');
-            }
-
-            // -----------------------------------------------------------------
-            // 12. INITIALIZATION & 8-SECOND AUTO-PILOT SCHEDULER
-            // -----------------------------------------------------------------
-            document.addEventListener('DOMContentLoaded', function () {
-                try {
-                    state.source = storeGet(STORAGE_KEYS.SOURCE, 'binance');
-                    state.binanceSymbol = storeGet(STORAGE_KEYS.BINANCE_SYM, 'PAXGUSDT');
-                    state.twelveSymbol = storeGet(STORAGE_KEYS.TWELVE_SYM, 'XAU/USD');
-                    state.simSymbol = storeGet(STORAGE_KEYS.SIM_SYM, 'XAUUSD');
+// ... existing code ... -->
                     state.twelveApiKey = storeGet(STORAGE_KEYS.TWELVE_KEY, '');
                     state.timeframe = storeGet(STORAGE_KEYS.TIMEFRAME, '5m');
+                    state.chartMode = storeGet(STORAGE_KEYS.CHART_MODE, 'tv');
+                    state.tvGoldFeed = storeGet(STORAGE_KEYS.TV_GOLD_FEED, 'OANDA:XAUUSD');
                     // Default Buffer SL Aman & Sound Alert ON ("Aktifkan Semua")
                     state.safeSlBuffer = storeGet(STORAGE_KEYS.SL_BUFFER, '1') !== '0';
-                    state.soundEnabled = storeGet(STORAGE_KEYS.SOUND_ON, '1') !== '0';
-                    state.accType = storeGet(STORAGE_KEYS.ACC_TYPE, 'standard');
-                    state.modalBalance = parseFloat(storeGet(STORAGE_KEYS.MODAL, '1000')) || 1000;
-                    state.riskPct = parseFloat(storeGet(STORAGE_KEYS.RISK_PCT, '2')) || 2;
-
-                    try {
-                        state.offsetsMap = JSON.parse(storeGet(STORAGE_KEYS.OFFSETS, '{}')) || {};
-                    } catch (e) {
-                        state.offsetsMap = {};
-                    }
-
-                    document.getElementById('inputTwelveApiKey').value = state.twelveApiKey;
-                    document.getElementById('inputQuickModal').value = state.modalBalance;
-                    document.getElementById('inputCalcModal').value = state.modalBalance;
-                    document.getElementById('inputCalcRisk').value = state.riskPct;
-
-                    updateSoundButtonUI();
-
-                    const riskKey = state.riskPct <= 1.2 ? 'safe' : (state.riskPct >= 3.5 ? 'agg' : 'std');
+// ... existing code ... -->
                     window.setRiskProfile(state.riskPct, riskKey);
                     window.setAccountType(state.accType);
                     window.selectTimeframe(state.timeframe);
                     window.selectDataSource(state.source);
+                    window.switchChartMode(state.chartMode);
+                    updateSoundButtonUI();
 
                     renderOpenPositions();
                     renderHistoryList();
-
-                    // Auto-Refresh Live Data every 8 seconds
-                    state.timerId = setInterval(() => {
-                        detectWibSession();
-                        state.countdown -= 1;
-                        if (state.countdown <= 0) {
-                            state.countdown = REFRESH_INTERVAL_SEC;
-                            fetchMarketAndAnalyze();
-                        }
-                        const dTimer = document.getElementById('desktopTimerText');
-                        const mTimer = document.getElementById('mobileTimerText');
-                        if (dTimer) dTimer.textContent = `${state.countdown}s`;
-                        if (mTimer) mTimer.textContent = `Auto: ${state.countdown}s`;
-                    }, 1000);
-
-                    // Live Simulation Tick Generator (every 2s)
-                    state.simTickId = setInterval(tickSimulatedCandle, 2000);
-
-                    window.addEventListener('resize', () => {
-                        if (state.latestAnalysis) drawCandlestickChart(state.latestAnalysis);
-                    });
-                } catch (initErr) {
-                    console.error('Initialization error:', initErr);
-                }
-            });
-        })();
-    </script>
-</body>
-</html>
+// ... existing code ... -->
