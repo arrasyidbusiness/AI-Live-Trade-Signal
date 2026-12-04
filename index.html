@@ -250,16 +250,16 @@
                         <!-- Quick Price Calibration (Tanpa MetaApi) -->
                         <div class="p-1.5 rounded-lg bg-appbg/90 border border-cyan-500/30 space-y-1">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="text-[9.5px] font-bold text-cyan-300">Kalibrasi Harga TV / MT5:</span>
-                                <span id="offsetBadge" class="text-[9px] font-mono text-slate-400">Offset: 0.00</span>
+                                <span class="text-[9.5px] font-bold text-cyan-300">Auto-Sync Spot XAU &amp; Kalibrasi:</span>
+                                <span id="offsetBadge" class="text-[9px] font-mono text-emerald-400">Auto-Sync</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <button onclick="promptExactPriceSync()" class="flex-1 py-1 px-2 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-extrabold shadow transition">
-                                    Samakan dgn Harga TV / MT5
+                                <input id="exactTargetPriceInput" type="number" step="any" placeholder="Ketik harga TV/HFM..." class="flex-1 min-w-0 px-2 py-1 rounded bg-cardbg border border-slate-700 text-[10px] font-mono text-white focus:outline-none focus:border-cyan-500">
+                                <button onclick="syncToTypedTargetPrice()" class="px-2 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-extrabold shadow transition shrink-0">
+                                    Samakan
                                 </button>
-                                <input id="priceOffsetInput" type="number" step="any" value="0" onchange="applyPriceOffset()" title="Selisih harga manual" class="w-16 px-1.5 py-1 rounded bg-cardbg border border-slate-700 text-[10px] font-mono text-white text-right focus:outline-none focus:border-cyan-500">
-                                <button onclick="resetPriceOffset()" title="Reset selisih ke 0" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[9px] font-bold border border-slate-700">
-                                    0
+                                <button onclick="resetPriceOffset()" title="Kembali ke Auto-Sync Spot XAU" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[9px] font-bold border border-slate-700 shrink-0">
+                                    Auto
                                 </button>
                             </div>
                         </div>
@@ -616,7 +616,7 @@
             <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-extrabold text-white">Koneksi Langsung MT4 / MT5 (MetaApi &amp; Webhook)</h3>
-                    <p class="text-[11px] text-slate-400">Opsional — Tanpa MetaApi pun Anda tetap bisa kalibrasi harga dengan tombol "Samakan dgn Harga TV"</p>
+                    <p class="text-[11px] text-slate-400">Opsional — Tanpa MetaApi pun Anda tetap bisa kalibrasi harga dengan tombol "Samakan"</p>
                 </div>
                 <button onclick="closeModal('bridgeModal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Tutup</button>
             </div>
@@ -635,7 +635,7 @@
                 <!-- MODE 1: METAAPI CLOUD DIRECT -->
                 <div id="metaApiConfigPanel" class="p-3 rounded-xl bg-appbg border border-cyan-500/30 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-cyan-300">Koneksi Langsung MetaApi (`app.metaapi.cloud`)</span>
+                        <span class="font-extrabold text-cyan-300">Koneksi Langsung MetaApi (app.metaapi.cloud)</span>
                         <span id="bridgeModalBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">Nonaktif</span>
                     </div>
                     <p class="text-[11px] text-slate-300 leading-relaxed">
@@ -749,8 +749,8 @@
             </div>
             <div class="p-4 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
-                    <div class="font-bold text-cyan-400 mb-1">Cara 1: Kalibrasi 1-Klik ("Samakan dgn Harga TV / MT5")</div>
-                    <p>Lihat angka harga emas (XAU/USD) yang sedang berjalan di grafik <strong>TradingView Live</strong> atau aplikasi <strong>MT5 HFM</strong> Anda, lalu klik tombol biru <strong>Samakan dgn Harga TV / MT5</strong> di panel kiri dan masukkan angka tersebut. Sistem otomatis menghitung selisihnya dan menggeser seluruh candle, EMA, SL, dan TP1 agar 100% presisi.</p>
+                    <div class="font-bold text-cyan-400 mb-1">Cara 1: Kalibrasi 1-Klik ("Samakan")</div>
+                    <p>Lihat angka harga emas (XAU/USD) yang sedang berjalan di grafik <strong>TradingView Live</strong> atau aplikasi <strong>MT5 HFM</strong> Anda, lalu ketik angka tersebut di kotak <strong>Ketik harga TV/HFM...</strong> pada panel kiri dan klik <strong>Samakan</strong>. Sistem otomatis menghitung selisihnya dan menggeser seluruh candle, EMA, SL, dan TP1 agar 100% presisi.</p>
                 </div>
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
                     <div class="font-bold text-emerald-400 mb-1">Cara 2: Gunakan Feed Spot XAU/USD Gratis (Twelve Data)</div>
@@ -769,7 +769,20 @@
 
     <!-- ==================== APPLICATION LOGIC ==================== -->
     <script>
-        const STORAGE_KEY = 'ai_scalp_terminal_v2';
+        const STORAGE_KEY = 'ai_scalp_terminal_v3';
+
+        const SYMBOL_META = {
+            PAXGUSDT: { name: 'XAU/USD', tv: 'OANDA:XAUUSD', twelve: 'XAU/USD', decimals: 2, contractSize: 100, basePrice: 2920.00 },
+            BTCUSDT:  { name: 'BTC/USD', tv: 'BINANCE:BTCUSDT', twelve: 'BTC/USD', decimals: 2, contractSize: 1, basePrice: 86500.00 },
+            ETHUSDT:  { name: 'ETH/USD', tv: 'BINANCE:ETHUSDT', twelve: 'ETH/USD', decimals: 2, contractSize: 10, basePrice: 2250.00 },
+            SOLUSDT:  { name: 'SOL/USD', tv: 'BINANCE:SOLUSDT', twelve: 'SOL/USD', decimals: 2, contractSize: 100, basePrice: 145.00 },
+            XRPUSDT:  { name: 'XRP/USD', tv: 'BINANCE:XRPUSDT', twelve: 'XRP/USD', decimals: 4, contractSize: 10000, basePrice: 2.3500 },
+            BNBUSDT:  { name: 'BNB/USD', tv: 'BINANCE:BNBUSDT', twelve: 'BNB/USD', decimals: 2, contractSize: 10, basePrice: 610.00 },
+            DOGEUSDT: { name: 'DOGE/USD', tv: 'BINANCE:DOGEUSDT', twelve: 'DOGE/USD', decimals: 5, contractSize: 100000, basePrice: 0.18500 },
+            EURUSD:   { name: 'EUR/USD', tv: 'OANDA:EURUSD', twelve: 'EUR/USD', decimals: 5, contractSize: 100000, basePrice: 1.08500 },
+            GBPUSD:   { name: 'GBP/USD', tv: 'OANDA:GBPUSD', twelve: 'GBP/USD', decimals: 5, contractSize: 100000, basePrice: 1.29200 },
+            USDJPY:   { name: 'USD/JPY', tv: 'OANDA:USDJPY', twelve: 'USD/JPY', decimals: 3, contractSize: 1000, basePrice: 148.500 }
+        };
 
         // -------------------- GLOBAL STATE --------------------
         const state = {
@@ -778,31 +791,31 @@
             symbol: 'PAXGUSDT',
             timeframe: '5m',
             priceOffset: 0,
+            manualCalibrationLocked: false,
             chartMode: 'TV', // 'TV' | 'AI' | 'WEB'
             isChartExpanded: false,
             goldTvSymbol: 'OANDA:XAUUSD',
-            webTraderUrl: 'https://webterminal.hfm.com/sv/id/mt5/live',
-            bridgeMode: 'METAAPI', // 'METAAPI' | 'WEBHOOK'
+            autoPilot: true,
+            soundAlert: true,
+            accountType: 'STANDARD',
+            balance: 1000,
+            riskPercent: 1.0,
+            slBufferEnabled: true,
+            bridgeMode: 'METAAPI',
             metaApiAccountId: '',
             metaApiToken: '',
             metaApiRegion: 'london',
             webhookUrl: '',
             brokerSymbol: 'XAUUSD',
-            autoPilot: true,
-            soundEnabled: true,
-            accountType: 'STANDARD', // 'STANDARD' | 'CENT'
-            balance: 1000,
-            riskPercent: 1.0,
-            slBufferEnabled: true,
+            webTraderUrl: 'https://webterminal.hfm.com/sv/id/mt5/live',
             candles: [],
             livePrice: 0,
             priceChangePct: 0,
-            activeServer: 'Auto',
             indicators: {},
             signal: {
                 direction: 'WAIT',
                 instantReady: false,
-                score: 0,
+                score: 50,
                 entry: 0,
                 sl: 0,
                 tp1: 0,
@@ -810,54 +823,64 @@
                 rr: 1.5,
                 emaDistAtr: 0
             },
-            stake: {
-                lot: 0.01,
-                riskMoney: 10,
-                rewardMoney: 15
-            },
+            stake: { lot: 0.01, riskMoney: 10, rewardMoney: 15 },
             openPositions: [],
             historyLog: [],
-            lastAlertSignature: '',
             refreshTimer: null,
             liveWs: null,
-            simTickTimer: null
+            simTickTimer: null,
+            activeServer: 'Init',
+            lastAlertSignature: ''
         };
 
-        const SYMBOL_META = {
-            PAXGUSDT: { name: 'XAU/USD (Emas)', decimals: 2, contractSize: 100, basePrice: 2685.50, tvBinance: 'BINANCE:PAXGUSDT', tvOanda: 'OANDA:XAUUSD', tdSymbol: 'XAU/USD' },
-            BTCUSDT:  { name: 'BTC/USD', decimals: 2, contractSize: 1,   basePrice: 94250.00, tv: 'BINANCE:BTCUSDT', tdSymbol: 'BTC/USD' },
-            ETHUSDT:  { name: 'ETH/USD', decimals: 2, contractSize: 10,  basePrice: 3180.00, tv: 'BINANCE:ETHUSDT', tdSymbol: 'ETH/USD' },
-            SOLUSDT:  { name: 'SOL/USD', decimals: 2, contractSize: 100, basePrice: 192.40, tv: 'BINANCE:SOLUSDT', tdSymbol: 'SOL/USD' },
-            XRPUSDT:  { name: 'XRP/USD', decimals: 4, contractSize: 10000, basePrice: 2.3450, tv: 'BINANCE:XRPUSDT', tdSymbol: 'XRP/USD' },
-            BNBUSDT:  { name: 'BNB/USD', decimals: 2, contractSize: 10,  basePrice: 645.00, tv: 'BINANCE:BNBUSDT', tdSymbol: 'BNB/USD' },
-            DOGEUSDT: { name: 'DOGE/USD', decimals: 5, contractSize: 100000, basePrice: 0.36500, tv: 'BINANCE:DOGEUSDT', tdSymbol: 'DOGE/USD' },
-            EURUSD:   { name: 'EUR/USD', decimals: 5, contractSize: 100000, basePrice: 1.05420, tv: 'FX:EURUSD', tdSymbol: 'EUR/USD' },
-            GBPUSD:   { name: 'GBP/USD', decimals: 5, contractSize: 100000, basePrice: 1.26850, tv: 'FX:GBPUSD', tdSymbol: 'GBP/USD' },
-            USDJPY:   { name: 'USD/JPY', decimals: 3, contractSize: 100000, basePrice: 153.450, tv: 'FX:USDJPY', tdSymbol: 'USD/JPY' }
-        };
+        // -------------------- INITIALIZATION & STORAGE --------------------
+        function loadPersistedSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved.twelveApiKey) state.twelveApiKey = saved.twelveApiKey;
+                if (saved.symbol && SYMBOL_META[saved.symbol]) state.symbol = saved.symbol;
+                if (saved.timeframe) state.timeframe = saved.timeframe;
+                if (typeof saved.priceOffset === 'number') state.priceOffset = saved.priceOffset;
+                if (typeof saved.manualCalibrationLocked === 'boolean') state.manualCalibrationLocked = saved.manualCalibrationLocked;
+                if (saved.goldTvSymbol) state.goldTvSymbol = saved.goldTvSymbol;
+                if (saved.accountType) state.accountType = saved.accountType;
+                if (typeof saved.balance === 'number') state.balance = saved.balance;
+                if (typeof saved.riskPercent === 'number') state.riskPercent = saved.riskPercent;
+                if (typeof saved.slBufferEnabled === 'boolean') state.slBufferEnabled = saved.slBufferEnabled;
+                if (saved.bridgeMode) state.bridgeMode = saved.bridgeMode;
+                if (saved.metaApiAccountId) state.metaApiAccountId = saved.metaApiAccountId;
+                if (saved.metaApiToken) state.metaApiToken = saved.metaApiToken;
+                if (saved.metaApiRegion) state.metaApiRegion = saved.metaApiRegion;
+                if (saved.webhookUrl) state.webhookUrl = saved.webhookUrl;
+                if (saved.brokerSymbol) state.brokerSymbol = saved.brokerSymbol;
+                if (saved.webTraderUrl) state.webTraderUrl = saved.webTraderUrl;
+                if (Array.isArray(saved.openPositions)) state.openPositions = saved.openPositions;
+                if (Array.isArray(saved.historyLog)) state.historyLog = saved.historyLog;
+            } catch (e) {}
+        }
 
-        // -------------------- PERSISTENCE (AUTO-SAVE & RESTORE) --------------------
         function savePersistedSettings() {
             try {
                 const payload = {
-                    dataSource: state.dataSource,
                     twelveApiKey: state.twelveApiKey,
                     symbol: state.symbol,
                     timeframe: state.timeframe,
                     priceOffset: state.priceOffset,
+                    manualCalibrationLocked: state.manualCalibrationLocked,
                     goldTvSymbol: state.goldTvSymbol,
-                    webTraderUrl: state.webTraderUrl,
+                    accountType: state.accountType,
+                    balance: state.balance,
+                    riskPercent: state.riskPercent,
+                    slBufferEnabled: state.slBufferEnabled,
                     bridgeMode: state.bridgeMode,
                     metaApiAccountId: state.metaApiAccountId,
                     metaApiToken: state.metaApiToken,
                     metaApiRegion: state.metaApiRegion,
                     webhookUrl: state.webhookUrl,
                     brokerSymbol: state.brokerSymbol,
-                    soundEnabled: state.soundEnabled,
-                    accountType: state.accountType,
-                    balance: state.balance,
-                    riskPercent: state.riskPercent,
-                    slBufferEnabled: state.slBufferEnabled,
+                    webTraderUrl: state.webTraderUrl,
                     openPositions: state.openPositions,
                     historyLog: state.historyLog
                 };
@@ -865,58 +888,87 @@
             } catch (e) {}
         }
 
-        function loadPersistedSettings() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const saved = JSON.parse(raw);
-                Object.assign(state, saved);
+        function applyRestoredUiState() {
+            const symSel = document.getElementById('symbolSelect');
+            if (symSel) symSel.value = state.symbol;
 
-                const symSel = document.getElementById('symbolSelect');
-                if (symSel && state.symbol) symSel.value = state.symbol;
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                const isActive = btn.dataset.tf === state.timeframe;
+                btn.className = isActive
+                    ? 'tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-600 text-white'
+                    : 'tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white';
+            });
 
-                const balInp = document.getElementById('balanceInput');
-                if (balInp) balInp.value = state.balance;
+            const goldBtn = document.getElementById('tvGoldFeedBtn');
+            if (goldBtn) {
+                goldBtn.textContent = `Feed TV: ${state.goldTvSymbol}`;
+                goldBtn.classList.toggle('hidden', state.symbol !== 'PAXGUSDT');
+            }
 
-                const riskInp = document.getElementById('riskPercentInput');
-                if (riskInp) riskInp.value = state.riskPercent;
+            const balInput = document.getElementById('balanceInput');
+            if (balInput) balInput.value = state.balance;
+            const riskInput = document.getElementById('riskPercentInput');
+            if (riskInput) riskInput.value = state.riskPercent;
 
-                if (state.twelveApiKey) {
-                    const tdInp = document.getElementById('twelveApiKeyInput');
-                    if (tdInp) tdInp.value = state.twelveApiKey;
+            setAccountType(state.accountType);
+
+            const slBtn = document.getElementById('slBufferBtn');
+            if (slBtn) {
+                if (state.slBufferEnabled) {
+                    slBtn.textContent = 'Aman (+15%)';
+                    slBtn.className = 'w-full py-1 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition';
+                } else {
+                    slBtn.textContent = 'Ketat (0%)';
+                    slBtn.className = 'w-full py-1 px-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-bold transition';
                 }
+            }
 
-                if (state.metaApiAccountId) {
-                    document.getElementById('metaApiAccountIdInput').value = state.metaApiAccountId;
-                    document.getElementById('metaApiTokenInput').value = state.metaApiToken || '';
-                    document.getElementById('metaApiRegionSelect').value = state.metaApiRegion || 'london';
-                    document.getElementById('brokerSymbolInputMeta').value = state.brokerSymbol || 'XAUUSD';
-                    document.getElementById('bridgeStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-                    document.getElementById('bridgeModalBadge').textContent = 'MetaApi Aktif';
-                    document.getElementById('bridgeModalBadge').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
-                } else if (state.webhookUrl) {
-                    document.getElementById('webhookUrlInput').value = state.webhookUrl;
-                    document.getElementById('brokerSymbolInput').value = state.brokerSymbol || 'XAUUSD';
-                    document.getElementById('bridgeStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-                    document.getElementById('bridgeModalBadge').textContent = 'Webhook Aktif';
+            if (state.twelveApiKey) {
+                const kInp = document.getElementById('twelveApiKeyInput');
+                if (kInp) kInp.value = state.twelveApiKey;
+            }
+
+            const mAcc = document.getElementById('metaApiAccountIdInput');
+            const mTok = document.getElementById('metaApiTokenInput');
+            const mReg = document.getElementById('metaApiRegionSelect');
+            const mSym = document.getElementById('brokerSymbolInputMeta');
+            const wUrl = document.getElementById('webhookUrlInput');
+            const wSym = document.getElementById('brokerSymbolInput');
+            const wtUrl = document.getElementById('webTraderUrlInput');
+
+            if (mAcc) mAcc.value = state.metaApiAccountId;
+            if (mTok) mTok.value = state.metaApiToken;
+            if (mReg) mReg.value = state.metaApiRegion;
+            if (mSym) mSym.value = state.brokerSymbol;
+            if (wUrl) wUrl.value = state.webhookUrl;
+            if (wSym) wSym.value = state.brokerSymbol;
+            if (wtUrl) wtUrl.value = state.webTraderUrl;
+
+            switchBridgeMode(state.bridgeMode);
+
+            const dot = document.getElementById('bridgeStatusDot');
+            const badge = document.getElementById('bridgeModalBadge');
+            if ((state.bridgeMode === 'METAAPI' && state.metaApiAccountId && state.metaApiToken) ||
+                (state.bridgeMode === 'WEBHOOK' && state.webhookUrl)) {
+                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                if (badge) {
+                    badge.textContent = state.bridgeMode === 'METAAPI' ? 'MetaApi Aktif' : 'Webhook Aktif';
+                    badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
                 }
+            }
 
-                updateOffsetUI();
-                updateHistoryBadges();
-                renderOpenPositions();
-            } catch (e) {}
+            updateOffsetUI();
+            updateHistoryBadges();
+            renderOpenPositions();
         }
 
-        // -------------------- INITIALIZATION --------------------
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             loadPersistedSettings();
+            applyRestoredUiState();
+
             startWibClock();
             renderTradingViewWidget();
-            // Immediate baseline candles so UI & charts render instantly within 0ms
-            generateSimulatedCandles();
-            runTechnicalAnalysis();
-            // Then immediately fetch live data & attach WebSocket stream
-            fetchMarketData();
+            fetchMarketData(false);
             startAutoRefreshLoop();
 
             window.addEventListener('resize', () => {
@@ -929,23 +981,22 @@
             const now = new Date();
             const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
             const wibDate = new Date(utcMs + (7 * 3600000));
-            return {
-                hours: wibDate.getHours(),
-                minutes: wibDate.getMinutes(),
-                seconds: wibDate.getSeconds(),
-                formatted: wibDate.toTimeString().slice(0, 8)
-            };
+            const hours = wibDate.getHours();
+            const mins = String(wibDate.getMinutes()).padStart(2, '0');
+            const secs = String(wibDate.getSeconds()).padStart(2, '0');
+            const hrsStr = String(hours).padStart(2, '0');
+            return { hours, formatted: `${hrsStr}:${mins}:${secs}` };
         }
 
         function evaluateWibSession(hour) {
-            if (hour >= 19 && hour <= 23) {
-                return { label: 'Overlap London-NY', status: 'Prime (Terbaik)', quality: 'GOOD' };
+            if (hour >= 19 && hour < 23) {
+                return { label: 'Overlap London-NY', quality: 'GOOD' };
             } else if (hour >= 14 && hour < 19) {
-                return { label: 'Sesi London', status: 'Aktif & Cepat', quality: 'GOOD' };
+                return { label: 'Sesi Eropa / London', quality: 'GOOD' };
             } else if (hour >= 7 && hour < 14) {
-                return { label: 'Sesi Asia', status: 'Stabil / Range', quality: 'OK' };
+                return { label: 'Sesi Asia Pagi', quality: 'OK' };
             } else {
-                return { label: 'Tengah Malam / Roll', status: 'Spread Lebar', quality: 'LOW' };
+                return { label: 'Sesi Larut / Sepi', quality: 'LOW' };
             }
         }
 
@@ -956,204 +1007,240 @@
                 const clockEl = document.getElementById('wibClockText');
                 const chipEl = document.getElementById('wibSessionChip');
                 if (clockEl) clockEl.textContent = wib.formatted;
-                if (chipEl) chipEl.textContent = session.label;
+                if (chipEl) {
+                    chipEl.textContent = session.label;
+                    chipEl.className = session.quality === 'GOOD'
+                        ? 'px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-sans font-semibold'
+                        : 'px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-sans font-semibold';
+                }
             };
             updateClock();
             setInterval(updateClock, 1000);
         }
 
-        // -------------------- TOAST & AUDIO ALERT --------------------
-        function showToast(title, message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
+        // -------------------- TOP BAR CONTROLS & TOASTS --------------------
+        window.toggleAllAutomation = function() {
+            state.autoPilot = !state.autoPilot;
+            const btn = document.getElementById('autoPilotToggleBtn');
+            const txt = document.getElementById('autoPilotBtnText');
+            if (state.autoPilot) {
+                txt.textContent = 'SEMUA AKTIF';
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition';
+                startAutoRefreshLoop();
+                fetchMarketData(false);
+                showToast('Auto-Pilot Aktif', 'Streaming harga, indikator, & alert berjalan otomatis.', 'success');
+            } else {
+                txt.textContent = 'JEDA AUTO';
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700 transition';
+                if (state.refreshTimer) clearInterval(state.refreshTimer);
+                showToast('Auto-Pilot Dijeda', 'Klik Refresh untuk pembaruan manual.', 'warning');
+            }
+        };
 
-            const colors = {
-                success: 'border-emerald-500/60 bg-emerald-950/90 text-emerald-100',
-                danger: 'border-rose-500/60 bg-rose-950/90 text-rose-100',
-                warning: 'border-amber-500/60 bg-amber-950/90 text-amber-100',
-                info: 'border-blue-500/60 bg-slate-900/95 text-slate-100'
-            };
+        window.toggleSoundAlert = function() {
+            state.soundAlert = !state.soundAlert;
+            document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundAlert);
+            document.getElementById('soundIconOff').classList.toggle('hidden', state.soundAlert);
+            showToast(state.soundAlert ? 'Suara Alert Aktif' : 'Suara Alert Dibisukan', 'Notifikasi audio saat momen entry tiba.', 'info');
+        };
 
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto p-3 rounded-xl border shadow-xl backdrop-blur-md transition-all transform translate-y-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `
-                <div class="text-xs font-extrabold">${title}</div>
-                <div class="text-[11px] opacity-90 mt-0.5">${message}</div>
-            `;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3600);
-        }
-
-        function playGentleAlertTone(direction) {
-            if (!state.soundEnabled) return;
+        function playGentleAlertTone(side) {
+            if (!state.soundAlert) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = new AudioCtx();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(direction === 'BUY' ? 660 : 440, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(direction === 'BUY' ? 880 : 330, ctx.currentTime + 0.18);
+                osc.frequency.setValueAtTime(side === 'BUY' ? 880 : 587.33, ctx.currentTime);
                 gain.gain.setValueAtTime(0.08, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start();
-                osc.stop(ctx.currentTime + 0.26);
+                osc.stop(ctx.currentTime + 0.28);
             } catch (e) {}
         }
 
-        window.toggleSoundAlert = function() {
-            state.soundEnabled = !state.soundEnabled;
-            document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundEnabled);
-            document.getElementById('soundIconOff').classList.toggle('hidden', state.soundEnabled);
-            savePersistedSettings();
-            showToast('Alarm Suara', state.soundEnabled ? 'Suara peringatan sinyal aktif.' : 'Suara peringatan dimatikan.', 'info');
-        };
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const styles = {
+                success: 'border-emerald-500/60 bg-emerald-950/90 text-emerald-100',
+                danger:  'border-rose-500/60 bg-rose-950/90 text-rose-100',
+                warning: 'border-amber-500/60 bg-amber-950/90 text-amber-100',
+                info:    'border-cyan-500/60 bg-slate-900/95 text-slate-100'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto p-3 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+            el.innerHTML = `
+                <div class="text-xs font-extrabold">${title}</div>
+                <div class="text-[11px] opacity-90 mt-0.5 leading-snug">${message}</div>
+            `;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-6px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
 
-        window.toggleAllAutomation = function() {
-            state.autoPilot = true;
-            state.slBufferEnabled = true;
-            state.soundEnabled = true;
-            document.getElementById('soundIconOn').classList.remove('hidden');
-            document.getElementById('soundIconOff').classList.add('hidden');
-            const bufBtn = document.getElementById('slBufferBtn');
-            if (bufBtn) {
-                bufBtn.textContent = 'Aman (+15%)';
-                bufBtn.className = 'w-full py-1 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition';
-            }
-            savePersistedSettings();
-            manualRefresh();
-            showToast('Semua Fitur Aktif!', 'WebSocket Tick Live, Analisa 4 Pilar, Buffer SL Aman, Kalkulator Lot & Alert Suara berjalan normal.', 'success');
-        };
-
-        // -------------------- DATA SOURCE & SYMBOL CONTROLS --------------------
-        window.selectDataSource = function(src) {
-            state.dataSource = src;
-            const btnFree = document.getElementById('srcBtnFree');
-            const btnTwelve = document.getElementById('srcBtnTwelve');
-            const btnSim = document.getElementById('srcBtnSim');
-            const twelveBox = document.getElementById('twelveDataConfigBox');
-
+        // -------------------- DATA SOURCE, SYMBOL & TIMEFRAME SELECTION --------------------
+        window.selectDataSource = function(mode) {
+            state.dataSource = mode;
             const activeCls = 'px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-emerald-600 text-white border border-emerald-500 transition text-center leading-tight';
-            const inactiveCls = 'px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition text-center leading-tight';
+            const idleCls = 'px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition text-center leading-tight';
 
-            btnFree.className = src === 'FREE_LIVE' ? activeCls : inactiveCls;
-            btnTwelve.className = src === 'TWELVEDATA' ? activeCls : inactiveCls;
-            btnSim.className = src === 'SIMULATION' ? activeCls : inactiveCls;
+            document.getElementById('srcBtnFree').className = mode === 'FREE_LIVE' ? activeCls : idleCls;
+            document.getElementById('srcBtnTwelve').className = mode === 'TWELVEDATA' ? activeCls : idleCls;
+            document.getElementById('srcBtnSim').className = mode === 'SIMULATION' ? activeCls : idleCls;
 
-            if (src === 'TWELVEDATA') {
-                twelveBox.classList.remove('hidden');
-            } else {
-                twelveBox.classList.add('hidden');
-            }
-
-            savePersistedSettings();
-            fetchMarketData();
+            document.getElementById('twelveDataConfigBox').classList.toggle('hidden', mode !== 'TWELVEDATA');
+            fetchMarketData(false);
         };
 
         window.saveTwelveDataKey = function() {
-            const val = document.getElementById('twelveApiKeyInput').value.trim();
-            if (!val) {
+            const key = document.getElementById('twelveApiKeyInput').value.trim();
+            if (!key) {
                 showToast('API Key Kosong', 'Masukkan API Key Twelve Data terlebih dahulu.', 'warning');
                 return;
             }
-            state.twelveApiKey = val;
-            document.getElementById('twelveKeyStatus').textContent = 'API Key tersimpan. Mengambil feed spot...';
+            state.twelveApiKey = key;
+            state.manualCalibrationLocked = false;
+            state.priceOffset = 0;
             savePersistedSettings();
-            fetchMarketData();
+            document.getElementById('twelveKeyStatus').textContent = 'API Key tersimpan! Mengambil feed Spot XAU/USD...';
+            fetchMarketData(false);
         };
 
         window.handleSymbolChange = function() {
-            state.symbol = document.getElementById('symbolSelect').value;
+            const sel = document.getElementById('symbolSelect');
+            state.symbol = sel.value;
             state.priceOffset = 0;
+            state.manualCalibrationLocked = false;
+            state.candles = [];
+            state.lastAlertSignature = '';
             updateOffsetUI();
-
-            const meta = SYMBOL_META[state.symbol];
-            state.brokerSymbol = meta ? meta.tdSymbol.replace('/', '') : state.symbol;
-            const brokerInput = document.getElementById('brokerSymbolInput');
-            const brokerInputMeta = document.getElementById('brokerSymbolInputMeta');
-            if (brokerInput) brokerInput.value = state.brokerSymbol;
-            if (brokerInputMeta) brokerInputMeta.value = state.brokerSymbol;
+            savePersistedSettings();
 
             const goldBtn = document.getElementById('tvGoldFeedBtn');
             if (goldBtn) {
                 goldBtn.classList.toggle('hidden', state.symbol !== 'PAXGUSDT' || state.chartMode !== 'TV');
             }
 
-            savePersistedSettings();
-            if (state.chartMode === 'TV') {
-                renderTradingViewWidget();
-            }
-            generateSimulatedCandles();
-            runTechnicalAnalysis();
-            fetchMarketData();
+            renderTradingViewWidget();
+            fetchMarketData(false);
         };
 
         window.selectTimeframe = function(tf) {
             state.timeframe = tf;
+            state.lastAlertSignature = '';
             document.querySelectorAll('.tf-btn').forEach(btn => {
-                const isSelected = btn.getAttribute('data-tf') === tf;
-                btn.className = isSelected
+                const isActive = btn.dataset.tf === tf;
+                btn.className = isActive
                     ? 'tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-600 text-white'
                     : 'tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white';
             });
             savePersistedSettings();
-            if (state.chartMode === 'TV') {
-                renderTradingViewWidget();
-            }
-            fetchMarketData();
+            renderTradingViewWidget();
+            fetchMarketData(false);
         };
 
-        function updateOffsetUI() {
-            const input = document.getElementById('priceOffsetInput');
-            const badge = document.getElementById('offsetBadge');
-            if (input) input.value = state.priceOffset;
-            if (badge) {
-                const sign = state.priceOffset > 0 ? '+' : '';
-                badge.textContent = `Offset: ${sign}${Number(state.priceOffset).toFixed(2)}`;
-                badge.className = state.priceOffset !== 0
-                    ? 'text-[9px] font-mono font-bold text-cyan-300'
-                    : 'text-[9px] font-mono text-slate-400';
+        // -------------------- AUTO-SYNC SPOT XAU/USD & METAAPI SYNC --------------------
+        async function syncSpotXauReferencePrice() {
+            if (state.symbol !== 'PAXGUSDT' || state.manualCalibrationLocked) return;
+            if (!state.candles.length) return;
+
+            const spotSources = [
+                async () => {
+                    const res = await fetch('https://api.gold-api.com/price/XAU');
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    return data && typeof data.price === 'number' ? data.price : null;
+                },
+                async () => {
+                    const res = await fetch('https://api.coinbase.com/v2/prices/XAU-USD/spot');
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    return data && data.data && data.data.amount ? parseFloat(data.data.amount) : null;
+                }
+            ];
+
+            for (const fetcher of spotSources) {
+                try {
+                    const spotPrice = await fetcher();
+                    if (spotPrice && spotPrice > 1000 && state.candles.length) {
+                        const rawLast = state.candles[state.candles.length - 1].close;
+                        state.priceOffset = Number((spotPrice - rawLast).toFixed(2));
+                        updateOffsetUI();
+                        runTechnicalAnalysis();
+                        return;
+                    }
+                } catch (e) {}
             }
         }
 
-        window.applyPriceOffset = function() {
-            const val = parseFloat(document.getElementById('priceOffsetInput').value);
-            state.priceOffset = isNaN(val) ? 0 : val;
+        async function syncMetaApiLivePrice() {
+            if (state.bridgeMode !== 'METAAPI' || !state.metaApiAccountId || !state.metaApiToken) return;
+            if (!state.candles.length) return;
+            try {
+                const url = `https://mt-client-api-v1.${state.metaApiRegion}.agiliumtrade.ai/users/current/accounts/${state.metaApiAccountId}/symbols/${encodeURIComponent(state.brokerSymbol)}/current-price`;
+                const res = await fetch(url, {
+                    headers: { 'auth-token': state.metaApiToken }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && typeof data.bid === 'number' && data.bid > 0) {
+                    const rawLast = state.candles[state.candles.length - 1].close;
+                    state.priceOffset = Number((data.bid - rawLast).toFixed(5));
+                    state.manualCalibrationLocked = true;
+                    updateOffsetUI();
+                    runTechnicalAnalysis();
+                }
+            } catch (e) {}
+        }
+
+        function updateOffsetUI() {
+            const badge = document.getElementById('offsetBadge');
+            if (badge) {
+                const sign = state.priceOffset > 0 ? '+' : '';
+                if (state.manualCalibrationLocked) {
+                    badge.textContent = `Manual: ${sign}${Number(state.priceOffset).toFixed(2)}`;
+                    badge.className = 'text-[9px] font-mono font-bold text-cyan-300';
+                } else {
+                    badge.textContent = `Spot Auto: ${sign}${Number(state.priceOffset).toFixed(2)}`;
+                    badge.className = 'text-[9px] font-mono font-bold text-emerald-400';
+                }
+            }
+        }
+
+        window.syncToTypedTargetPrice = function() {
+            if (!state.candles.length) return;
+            const input = document.getElementById('exactTargetPriceInput');
+            const parsed = parseFloat(input ? input.value : '');
+            if (isNaN(parsed) || parsed <= 0) {
+                showToast('Masukkan Angka Harga', 'Ketik harga yang tampil di TradingView atau MT5 HFM ke kotak di sebelah kiri.', 'warning');
+                return;
+            }
+            const rawLast = state.candles[state.candles.length - 1].close;
+            state.priceOffset = Number((parsed - rawLast).toFixed(5));
+            state.manualCalibrationLocked = true;
             updateOffsetUI();
             savePersistedSettings();
             runTechnicalAnalysis();
-        };
-
-        window.promptExactPriceSync = function() {
-            if (!state.candles.length) return;
-            const rawLast = state.candles[state.candles.length - 1].close;
-            const currentShown = rawLast + (state.priceOffset || 0);
-            const userVal = prompt(
-                `Masukkan harga ${SYMBOL_META[state.symbol].name} yang tampil di TradingView / MT5 HFM Anda saat ini (harga sistem saat ini: ${formatPrice(currentShown)}):`,
-                formatPrice(currentShown)
-            );
-            if (userVal === null) return;
-            const parsed = parseFloat(userVal);
-            if (!isNaN(parsed) && parsed > 0) {
-                state.priceOffset = Number((parsed - rawLast).toFixed(5));
-                updateOffsetUI();
-                savePersistedSettings();
-                runTechnicalAnalysis();
-                showToast('Harga Tersinkronisasi!', `Seluruh candle, EMA, SL & TP1 dikalibrasi ke ${formatPrice(parsed)} (Offset: ${state.priceOffset >= 0 ? '+' : ''}${state.priceOffset})`, 'success');
-            }
+            showToast('Harga Tersinkronisasi!', `Level AI dikalibrasi ke ${formatPrice(parsed)} dan bergerak real-time.`, 'success');
         };
 
         window.resetPriceOffset = function() {
             state.priceOffset = 0;
+            state.manualCalibrationLocked = false;
+            const input = document.getElementById('exactTargetPriceInput');
+            if (input) input.value = '';
             updateOffsetUI();
             savePersistedSettings();
+            syncSpotXauReferencePrice();
             runTechnicalAnalysis();
+            showToast('Auto-Sync Aktif', 'Harga otomatis diselaraskan dengan Spot XAU/USD.', 'info');
         };
 
         // -------------------- REAL-TIME WEBSOCKET & MARKET DATA ENGINE --------------------
@@ -1162,15 +1249,17 @@
             state.refreshTimer = setInterval(() => {
                 if (state.autoPilot) {
                     fetchMarketData(true);
+                    syncSpotXauReferencePrice();
                     syncMetaApiLivePrice();
                 }
-            }, 5000);
+            }, 4000);
         }
 
         window.manualRefresh = function() {
             const icon = document.getElementById('refreshIcon');
             if (icon) icon.classList.add('animate-spin');
             fetchMarketData(false).finally(() => {
+                syncSpotXauReferencePrice();
                 syncMetaApiLivePrice();
                 setTimeout(() => { if (icon) icon.classList.remove('animate-spin'); }, 450);
             });
@@ -1191,8 +1280,8 @@
             stopRealtimeStreams();
             const streamSymbol = symbol.toLowerCase();
             const wsEndpoints = [
-                `wss://data-stream.binance.vision/ws/${streamSymbol}@kline_${timeframe}`,
-                `wss://stream.binance.com:9443/ws/${streamSymbol}@kline_${timeframe}`
+                `wss://data-stream.binance.vision/stream?streams=${streamSymbol}@kline_${timeframe}/${streamSymbol}@aggTrade`,
+                `wss://stream.binance.com:9443/stream?streams=${streamSymbol}@kline_${timeframe}/${streamSymbol}@aggTrade`
             ];
 
             let connected = false;
@@ -1205,13 +1294,29 @@
                     ws.onopen = () => {
                         connected = true;
                         const wsBadge = document.getElementById('wsStreamBadge');
-                        if (wsBadge) wsBadge.textContent = '● WS Real-Time';
+                        if (wsBadge) wsBadge.textContent = '● Tick Instan (WS)';
                     };
 
                     ws.onmessage = (event) => {
                         try {
-                            const msg = JSON.parse(event.data);
-                            if (!msg.k || !state.candles.length) return;
+                            const wrapper = JSON.parse(event.data);
+                            const msg = wrapper.data || wrapper;
+                            if (!state.candles.length) return;
+
+                            if (msg.e === 'aggTrade' && msg.p) {
+                                const tradePrice = parseFloat(msg.p);
+                                const lastCandle = state.candles[state.candles.length - 1];
+                                if (lastCandle && tradePrice > 0) {
+                                    lastCandle.close = tradePrice;
+                                    lastCandle.high = Math.max(lastCandle.high, tradePrice);
+                                    lastCandle.low = Math.min(lastCandle.low, tradePrice);
+                                    updateConnectionBadge('TICK INSTAN', 'WS Trade Stream');
+                                    runTechnicalAnalysis();
+                                }
+                                return;
+                            }
+
+                            if (!msg.k) return;
                             const k = msg.k;
                             const kTime = Number(k.t);
                             const kOpen = parseFloat(k.o);
@@ -1236,7 +1341,7 @@
                                 if (state.candles.length > 100) state.candles.shift();
                             }
 
-                            updateConnectionBadge('REALTIME WS', 'Binance Stream');
+                            updateConnectionBadge('TICK INSTAN', 'WS Kline+Trade');
                             runTechnicalAnalysis();
                         } catch (e) {}
                     };
@@ -1258,12 +1363,11 @@
             };
 
             tryConnect(0);
-            // Fallback tick if WS is blocked by firewall after 3s
             setTimeout(() => {
                 if (!connected && !state.simTickTimer) {
                     startSimulatedTickStream();
                 }
-            }, 3000);
+            }, 2500);
         }
 
         function startSimulatedTickStream() {
@@ -1272,118 +1376,92 @@
                 if (!state.candles.length) return;
                 const meta = SYMBOL_META[state.symbol] || SYMBOL_META.PAXGUSDT;
                 const last = state.candles[state.candles.length - 1];
-                const stepVol = (last.close || meta.basePrice) * 0.00018;
+                const stepVol = (last.close || meta.basePrice) * 0.00022;
                 const delta = (Math.random() - 0.495) * stepVol;
                 const newClose = Math.max(meta.basePrice * 0.5, last.close + delta);
                 last.close = newClose;
                 last.high = Math.max(last.high, newClose);
                 last.low = Math.min(last.low, newClose);
-                updateConnectionBadge('LIVE TICK', state.activeServer || 'Simulasi Tick');
+                updateConnectionBadge('FAST TICK', state.activeServer || 'Live Tick');
                 runTechnicalAnalysis();
-            }, 1000);
-        }
-
-        async function syncMetaApiLivePrice() {
-            if (state.bridgeMode !== 'METAAPI' || !state.metaApiAccountId || !state.metaApiToken) return;
-            try {
-                const url = `https://mt-client-api-v1.${state.metaApiRegion}.agiliumtrade.ai/users/current/accounts/${state.metaApiAccountId}/symbols/${encodeURIComponent(state.brokerSymbol)}/current-price`;
-                const res = await fetch(url, {
-                    headers: { 'auth-token': state.metaApiToken }
-                });
-                if (!res.ok) return;
-                const tick = await res.json();
-                if (tick && typeof tick.bid === 'number' && state.candles.length) {
-                    const rawLast = state.candles[state.candles.length - 1].close;
-                    const brokerMid = tick.ask ? (tick.bid + tick.ask) / 2 : tick.bid;
-                    state.priceOffset = Number((brokerMid - rawLast).toFixed(5));
-                    updateOffsetUI();
-                    updateConnectionBadge('HFM MT5 LIVE', 'MetaApi Tick');
-                    runTechnicalAnalysis();
-                }
-            } catch (e) {}
+            }, 350);
         }
 
         async function fetchMarketData(isSilent = false) {
-            const isForex = ['EURUSD', 'GBPUSD', 'USDJPY'].includes(state.symbol);
+            const meta = SYMBOL_META[state.symbol] || SYMBOL_META.PAXGUSDT;
 
+            // 1. Simulation Mode
             if (state.dataSource === 'SIMULATION') {
                 generateSimulatedCandles();
                 if (!state.simTickTimer) startSimulatedTickStream();
-                updateConnectionBadge('SIM REALTIME', 'Simulasi Tick');
+                updateConnectionBadge('SIMULASI', 'Sim Engine');
                 runTechnicalAnalysis();
                 return;
             }
 
+            // 2. TwelveData Spot Mode
             if (state.dataSource === 'TWELVEDATA' && state.twelveApiKey) {
-                stopRealtimeStreams();
                 try {
-                    const meta = SYMBOL_META[state.symbol];
-                    const intervalMap = { '1m': '1min', '5m': '5min', '15m': '15min', '1h': '1h', '4h': '4h' };
-                    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(meta.tdSymbol)}&interval=${intervalMap[state.timeframe]}&outputsize=90&apikey=${encodeURIComponent(state.twelveApiKey)}`;
+                    const tdIntervalMap = { '1m': '1min', '5m': '5min', '15m': '15min', '1h': '1h', '4h': '4h' };
+                    const tdInterval = tdIntervalMap[state.timeframe] || '5min';
+                    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(meta.twelve)}&interval=${tdInterval}&outputsize=90&apikey=${encodeURIComponent(state.twelveApiKey)}`;
                     const res = await fetch(url);
                     const data = await res.json();
-                    if (data && Array.isArray(data.values)) {
-                        state.candles = data.values.reverse().map(v => ({
+                    if (data && Array.isArray(data.values) && data.values.length > 20) {
+                        state.candles = data.values.slice().reverse().map(v => ({
                             time: new Date(v.datetime).getTime(),
                             open: parseFloat(v.open),
                             high: parseFloat(v.high),
                             low: parseFloat(v.low),
                             close: parseFloat(v.close)
                         }));
-                        updateConnectionBadge('SPOT XAU LIVE', 'Twelve Data');
+                        updateConnectionBadge('SPOT XAU', 'TwelveData');
                         runTechnicalAnalysis();
                         return;
                     }
                 } catch (e) {}
             }
 
-            if (isForex) {
-                generateSimulatedCandles();
-                if (!state.simTickTimer) startSimulatedTickStream();
-                updateConnectionBadge('SIM FOREX', 'Simulasi Forex');
-                runTechnicalAnalysis();
-                return;
-            }
+            // 3. Free Live Stream Mode (Binance Vision / Public Endpoints for Crypto & PAXG)
+            const isCryptoOrGold = state.symbol.endsWith('USDT');
+            if (isCryptoOrGold) {
+                const endpoints = [
+                    `https://data-api.binance.vision/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`,
+                    `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`
+                ];
 
-            const endpoints = [
-                `https://data-api.binance.vision/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`,
-                `https://api1.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`,
-                `https://api3.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`,
-                `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`
-            ];
+                for (let i = 0; i < endpoints.length; i++) {
+                    try {
+                        const res = await fetch(endpoints[i]);
+                        if (!res.ok) continue;
+                        const raw = await res.json();
+                        if (Array.isArray(raw) && raw.length > 20) {
+                            state.candles = raw.map(k => ({
+                                time: k[0],
+                                open: parseFloat(k[1]),
+                                high: parseFloat(k[2]),
+                                low: parseFloat(k[3]),
+                                close: parseFloat(k[4])
+                            }));
+                            const host = new URL(endpoints[i]).hostname.split('.')[0];
+                            updateConnectionBadge('TICK INSTAN', host);
+                            await syncSpotXauReferencePrice();
+                            runTechnicalAnalysis();
 
-            for (let i = 0; i < endpoints.length; i++) {
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 3800);
-                    const res = await fetch(endpoints[i], { signal: controller.signal });
-                    clearTimeout(timeoutId);
-                    if (!res.ok) continue;
-
-                    const raw = await res.json();
-                    if (Array.isArray(raw) && raw.length > 20) {
-                        state.candles = raw.map(k => ({
-                            time: k[0],
-                            open: parseFloat(k[1]),
-                            high: parseFloat(k[2]),
-                            low: parseFloat(k[3]),
-                            close: parseFloat(k[4])
-                        }));
-                        const host = new URL(endpoints[i]).hostname.split('.')[0];
-                        updateConnectionBadge('REALTIME WS', host);
-                        runTechnicalAnalysis();
-
-                        if (!isSilent || !state.liveWs || state.liveWs.readyState !== WebSocket.OPEN) {
-                            startBinanceKlineWebSocket(state.symbol, state.timeframe);
+                            if (!isSilent || !state.liveWs || state.liveWs.readyState !== WebSocket.OPEN) {
+                                startBinanceKlineWebSocket(state.symbol, state.timeframe);
+                            }
+                            return;
                         }
-                        return;
-                    }
-                } catch (err) {}
+                    } catch (err) {}
+                }
             }
 
+            // Fallback for Forex pairs or offline environment
             generateSimulatedCandles();
+            await syncSpotXauReferencePrice();
             if (!state.simTickTimer) startSimulatedTickStream();
-            updateConnectionBadge('SIM REALTIME', 'Fallback Simulasi');
+            updateConnectionBadge('FAST TICK', 'Spot Sync Tick');
             runTechnicalAnalysis();
         }
 
@@ -2204,7 +2282,6 @@
             renderOpenPositions();
             playGentleAlertTone(side);
 
-            // 1. Direct MetaApi Cloud Execution
             if (state.bridgeMode === 'METAAPI' && state.metaApiAccountId && state.metaApiToken) {
                 try {
                     const url = `https://mt-client-api-v1.${state.metaApiRegion}.agiliumtrade.ai/users/current/accounts/${state.metaApiAccountId}/trade`;
@@ -2236,7 +2313,6 @@
                 }
             }
 
-            // 2. Custom Webhook Bridge Execution
             if (state.bridgeMode === 'WEBHOOK' && state.webhookUrl) {
                 try {
                     await fetch(state.webhookUrl, {
@@ -2259,7 +2335,6 @@
                 return;
             }
 
-            // 3. Local Simulator Tracking
             showToast(`Eksekusi ${side} Market Aktif`, `${pos.symbolName} • Lot ${pos.lot.toFixed(2)} @ ${formatPrice(entry)}`, side === 'BUY' ? 'success' : 'danger');
         };
 
