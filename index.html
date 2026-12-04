@@ -393,12 +393,16 @@
                             <div class="px-2.5 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 text-[10px]">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-bold text-cyan-300 shrink-0">Broker Web:</span>
-                                    <span id="activeWebTraderUrlLabel" class="font-mono text-slate-400 truncate">https://trade.mql5.com/trade</span>
+                                    <span id="activeWebTraderUrlLabel" class="font-mono text-slate-400 truncate">https://webterminal.hfm.com/sv/id/mt5/live</span>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
                                     <button type="button" onclick="window.toggleBridgeModal(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Ganti URL</button>
-                                    <a id="btnPopoutWebTrader" href="https://trade.mql5.com/trade" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold">Tab Baru ↗</a>
+                                    <button type="button" onclick="window.openBrokerPopupWindow()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold" title="Buka jendela pendamping agar tombol Terima Semua Cookie tersimpan permanen">Popup Bebas Cookie ⧉</button>
+                                    <a id="btnPopoutWebTrader" href="https://webterminal.hfm.com/sv/id/mt5/live" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold">Tab Baru ↗</a>
                                 </div>
+                            </div>
+                            <div class="px-2.5 py-1 bg-amber-950/60 border-b border-amber-500/30 flex items-center justify-between gap-2 text-[10px] text-amber-200 shrink-0">
+                                <span class="truncate">Jika pemberitahuan <strong>Cookie</strong> di bawah tidak bisa ditutup karena blokir iframe browser, klik tombol <strong>Popup Bebas Cookie ⧉</strong> di kanan atas.</span>
                             </div>
                             <iframe id="brokerWebTraderIframe" src="about:blank" class="w-full flex-1 border-0 bg-white" allow="clipboard-read; clipboard-write"></iframe>
                         </div>
@@ -649,17 +653,24 @@
 
             <!-- Option 2: Split-Screen Broker Web Trader URL -->
             <div class="p-3.5 rounded-xl bg-appbg border border-cyan-500/35 space-y-2.5">
-                <span class="text-xs font-extrabold text-cyan-300 block">Metode 2: Terminal Web Broker 1 Layar (Split-Screen)</span>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold text-cyan-300">Metode 2: Terminal Web Broker 1 Layar &amp; Popup</span>
+                    <button type="button" onclick="window.openBrokerPopupWindow()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[10px] font-extrabold text-white shadow">
+                        Buka Popup Bebas Cookie ⧉
+                    </button>
+                </div>
                 <p class="text-[11px] text-slate-300">
-                    Pilih preset terminal web resmi broker Anda untuk dibuka langsung di tab <strong>Web Trader</strong> berdampingan dengan sinyal:
+                    Pilih preset terminal web resmi broker Anda (<strong>HFM MT5</strong> atau <strong>HFM MT4</strong>) untuk dibuka berdampingan atau lewat jendela pendamping:
                 </p>
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="window.setWebTraderPreset('https://trade.mql5.com/trade')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">MetaQuotes MT5 Web</button>
-                    <button type="button" onclick="window.setWebTraderPreset('https://my.exness.com/webtrading/')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">Exness Web</button>
-                    <button type="button" onclick="window.setWebTraderPreset('https://my.xm.com/member/login')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">XM WebTrader</button>
-                    <button type="button" onclick="window.setWebTraderPreset('https://webtrader.icmarkets.com/')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">IC Markets Web</button>
+                    <button type="button" onclick="window.setWebTraderPreset('https://webterminal.hfm.com/sv/id/mt5/live')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/50 text-[10px] font-extrabold text-emerald-200">HFM MT5 Web (Live)</button>
+                    <button type="button" onclick="window.setWebTraderPreset('https://webterminal.hfm.com/sv/id/mt4/live')" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/50 text-[10px] font-extrabold text-cyan-200">HFM MT4 Web (Live)</button>
+                    <button type="button" onclick="window.setWebTraderPreset('https://trade.mql5.com/trade')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">MetaQuotes MT5 Web</button>
+                    <button type="button" onclick="window.setWebTraderPreset('https://my.exness.com/webtrading/')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">Exness Web</button>
+                    <button type="button" onclick="window.setWebTraderPreset('https://my.xm.com/member/login')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">XM WebTrader</button>
+                    <button type="button" onclick="window.setWebTraderPreset('https://webtrader.icmarkets.com/')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white">IC Markets Web</button>
                 </div>
-                <input type="url" id="webTraderUrlInput" value="https://trade.mql5.com/trade" placeholder="https://..." class="w-full h-9 px-3 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:border-cyan-400 focus:outline-none">
+                <input type="url" id="webTraderUrlInput" value="https://webterminal.hfm.com/sv/id/mt5/live" placeholder="https://..." class="w-full h-9 px-3 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:border-cyan-400 focus:outline-none">
             </div>
 
             <!-- Option 3: MQL5 Local Receiver Snippet -->
@@ -792,7 +803,7 @@
                 webhookEnabled: safeGetItem("ai_scalp_wh_enabled", "false") === "true",
                 webhookUrl: safeGetItem("ai_scalp_wh_url", ""),
                 mt5BrokerSymbol: safeGetItem("ai_scalp_mt5_sym", "XAUUSD"),
-                webTraderUrl: safeGetItem("ai_scalp_web_url", "https://trade.mql5.com/trade"),
+                webTraderUrl: safeGetItem("ai_scalp_web_url", "https://webterminal.hfm.com/sv/id/mt5/live"),
                 countdown: 8,
                 lastBeepKey: "",
                 lastLoggedSigKey: "",
@@ -2035,14 +2046,36 @@
             };
 
             window.setWebTraderPreset = function (url) {
-                document.getElementById("webTraderUrlInput").value = url;
+                const inp = document.getElementById("webTraderUrlInput");
+                if (inp) inp.value = url;
+                state.webTraderUrl = url;
+                showToast("Preset dipilih: " + (url.includes("/mt4/") ? "HFM MT4 Web (Live)" : url.includes("/mt5/") ? "HFM MT5 Web (Live)" : url));
+            };
+
+            window.openBrokerPopupWindow = function () {
+                const inp = document.getElementById("webTraderUrlInput");
+                const url = (inp && inp.value.trim()) ? inp.value.trim() : (state.webTraderUrl || "https://webterminal.hfm.com/sv/id/mt5/live");
+                const w = Math.min(1100, Math.floor(window.screen.availWidth * 0.62));
+                const h = Math.floor(window.screen.availHeight * 0.92);
+                const left = Math.max(0, window.screen.availWidth - w);
+                const popup = window.open(
+                    url,
+                    "HFM_WebTerminal",
+                    `width=${w},height=${h},left=${left},top=20,resizable=yes,scrollbars=yes,status=yes`
+                );
+                if (!popup) {
+                    showToast("Popup diblokir browser. Gunakan tombol Tab Baru ↗.");
+                } else {
+                    popup.focus();
+                    showToast("Membuka HFM WebTerminal dalam jendela pendamping bebas cookie.");
+                }
             };
 
             window.saveBridgeSettings = function () {
                 state.webhookEnabled = document.getElementById("chkEnableWebhook").checked;
                 state.webhookUrl = (document.getElementById("webhookUrlInput").value || "").trim();
                 state.mt5BrokerSymbol = (document.getElementById("mt5BrokerSymbolInput").value || "XAUUSD").trim();
-                state.webTraderUrl = (document.getElementById("webTraderUrlInput").value || "https://trade.mql5.com/trade").trim();
+                state.webTraderUrl = (document.getElementById("webTraderUrlInput").value || "https://webterminal.hfm.com/sv/id/mt5/live").trim();
 
                 safeSetItem("ai_scalp_wh_enabled", String(state.webhookEnabled));
                 safeSetItem("ai_scalp_wh_url", state.webhookUrl);
