@@ -111,7 +111,7 @@
                             <span id="liveStatusText">LIVE</span>
                         </span>
                     </div>
-                    <p id="dataSourceSubtext" class="text-[10px] text-slate-400 truncate hidden sm:block">Auto-Pilot Aktif • TradingView + HFM WebTerminal + MT4/MT5 Bridge</p>
+                    <p id="dataSourceSubtext" class="text-[10px] text-slate-400 truncate hidden sm:block">Auto-Pilot Aktif • TradingView + HFM WebTerminal + MetaApi / MT5 Bridge</p>
                 </div>
             </div>
 
@@ -611,31 +611,81 @@
         </div>
     </nav>
 
-    <!-- ==================== MODAL: HUBUNGKAN MT4 / MT5 & HFM WEBTRADER ==================== -->
+    <!-- ==================== MODAL: HUBUNGKAN MT4 / MT5 & METAAPI / HFM WEBTRADER ==================== -->
     <div id="bridgeModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="panel-card rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-slate-700">
             <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm font-extrabold text-white">Koneksi Langsung MT4 / MT5 &amp; HFM WebTrader</h3>
-                    <p class="text-[11px] text-slate-400">Kirim order otomatis ke EA MT4/MT5 atau gunakan HFM WebTerminal dalam 1 layar</p>
+                    <h3 class="text-sm font-extrabold text-white">Koneksi Langsung MT4 / MT5 (MetaApi &amp; Webhook)</h3>
+                    <p class="text-[11px] text-slate-400">Eksekusi order langsung ke akun MT5 HFM Anda saat tombol BUY/SELL diklik</p>
                 </div>
                 <button onclick="closeModal('bridgeModal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Tutup</button>
             </div>
 
             <div class="p-4 overflow-y-auto space-y-4 text-xs">
-                <!-- Method 1: Webhook Bridge to MT4/MT5 -->
-                <div class="p-3 rounded-xl bg-appbg border border-cyan-500/30 space-y-2.5">
+                <!-- Connection Mode Tabs -->
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-appbg border border-slate-800">
+                    <button id="bridgeTabMetaApi" onclick="switchBridgeMode('METAAPI')" class="py-1.5 rounded-lg bg-cyan-600 text-white font-extrabold text-[11px] transition">
+                        1. MetaApi Cloud (Langsung)
+                    </button>
+                    <button id="bridgeTabWebhook" onclick="switchBridgeMode('WEBHOOK')" class="py-1.5 rounded-lg bg-transparent text-slate-300 hover:text-white font-bold text-[11px] transition">
+                        2. Webhook / Python Bridge
+                    </button>
+                </div>
+
+                <!-- MODE 1: METAAPI CLOUD DIRECT -->
+                <div id="metaApiConfigPanel" class="p-3 rounded-xl bg-appbg border border-cyan-500/30 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-cyan-300">1. Webhook Bridge Otomatis (MT4 / MT5 EA)</span>
+                        <span class="font-extrabold text-cyan-300">Koneksi Langsung MetaApi (`app.metaapi.cloud`)</span>
                         <span id="bridgeModalBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">Nonaktif</span>
                     </div>
                     <p class="text-[11px] text-slate-300 leading-relaxed">
-                        Saat tombol <strong>BUY MARKET</strong> atau <strong>SELL MARKET</strong> diklik, aplikasi otomatis mengirim sinyal JSON (<em>Symbol, Action, Lot, SL, TP1, TP2</em>) ke URL Bridge Anda (PineConnector / MetaApi / Server Python Lokal).
+                        Di halaman MetaApi Anda: buka menu <strong>MT Accounts</strong> untuk menyalin <strong>Account ID</strong> (bukan Profile ID), lalu buka menu <strong>API Access</strong> untuk menyalin <strong>API Token</strong>.
                     </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">MetaApi Account ID (dari menu MT Accounts)</label>
+                            <input id="metaApiAccountIdInput" type="text" placeholder="Contoh: 3a9f12c4-8b21-4e90-..." class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Region Server MetaApi</label>
+                            <select id="metaApiRegionSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                                <option value="london">london (Eropa / HFM)</option>
+                                <option value="new-york">new-york (US)</option>
+                                <option value="singapore">singapore (Asia)</option>
+                                <option value="vint-hill">vint-hill (Default)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[10px] text-slate-400 mb-1">MetaApi API Token (dari menu API Access)</label>
+                            <input id="metaApiTokenInput" type="password" placeholder="Tempel Token panjang dari API Access..." class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Simbol MT5 HFM</label>
+                            <input id="brokerSymbolInputMeta" type="text" placeholder="XAUUSD" value="XAUUSD" class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <button onclick="testMetaApiConnection()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold border border-slate-700">
+                            Cek Status Akun MT5
+                        </button>
+                        <button onclick="saveBridgeSettings()" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold">
+                            Simpan &amp; Hubungkan MT5
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE 2: CUSTOM WEBHOOK / LOCAL PYTHON BRIDGE -->
+                <div id="webhookConfigPanel" class="hidden p-3 rounded-xl bg-appbg border border-cyan-500/30 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-cyan-300">Webhook Bridge URL (PineConnector / Python MT5)</span>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div class="sm:col-span-2">
                             <label class="block text-[10px] text-slate-400 mb-1">Webhook Bridge URL (POST JSON)</label>
-                            <input id="webhookUrlInput" type="url" placeholder="https://webhook.anda.com/mt5-order" class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                            <input id="webhookUrlInput" type="url" placeholder="http://127.0.0.1:5000/mt5-order" class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Simbol Broker MT5</label>
@@ -652,23 +702,16 @@
                     </div>
                 </div>
 
-                <!-- Method 2: HFM WebTrader -->
+                <!-- HFM WebTrader Option -->
                 <div class="p-3 rounded-xl bg-appbg border border-emerald-500/30 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-emerald-300">2. HFM WebTerminal (MT5 / MT4 Terpadu)</span>
+                        <span class="font-extrabold text-emerald-300">Alternatif: HFM WebTerminal (MT5 / MT4 Terpadu)</span>
                         <span class="text-[10px] text-slate-400">HFM Live Portal</span>
-                    </div>
-                    <p class="text-[11px] text-slate-300 leading-relaxed">
-                        Portal resmi HFM sudah mencakup pilihan akun MT5 maupun MT4. Gunakan tombol <strong>Jendela Pendamping HFM ⧉</strong> agar popup cookie HFM tersimpan permanen oleh browser.
-                    </p>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setWebTraderPreset('https://webterminal.hfm.com/sv/id/mt5/live')" class="px-2.5 py-1 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 text-[10px] font-extrabold border border-emerald-500/50">HFM WebTerminal (Live)</button>
-                        <button onclick="setWebTraderPreset('https://trade.mql5.com/trade')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold">MetaQuotes MT5 Web</button>
                     </div>
                     <div class="flex gap-2">
                         <input id="webTraderUrlInput" type="url" value="https://webterminal.hfm.com/sv/id/mt5/live" class="flex-1 px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
                         <button onclick="applyWebTraderUrl()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0">
-                            Simpan URL
+                            Buka di Layar
                         </button>
                         <button onclick="openHfmCompanionPopup()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold shrink-0">
                             Jendela Pendamping ⧉
@@ -707,16 +750,16 @@
             </div>
             <div class="p-4 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
-                    <div class="font-bold text-cyan-400 mb-1">1. Membaca Tanda Eksekusi Langsung (Kolom Kanan)</div>
-                    <p>Kotak <strong>Tanda Eksekusi Langsung</strong> akan menyala hijau (<span class="text-emerald-400 font-bold">EKSEKUSI BUY MARKET SEKARANG!</span>) atau merah (<span class="text-rose-400 font-bold">EKSEKUSI SELL MARKET SEKARANG!</span>) ketika tren EMA sejajar, volatilitas ATR sehat, dan jarak harga masih rapat (&le; 0.35 ATR).</p>
+                    <div class="font-bold text-cyan-400 mb-1">1. Menghubungkan MetaApi ke Akun MT5 HFM</div>
+                    <p>Di dashboard MetaApi, klik menu <strong>MT Accounts</strong> untuk menyalin <strong>Account ID</strong> (bukan Profile ID), lalu klik <strong>API Access</strong> untuk menyalin <strong>Token</strong>. Masukkan keduanya di tombol <strong>Hubung MT4/MT5</strong>.</p>
                 </div>
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
                     <div class="font-bold text-amber-400 mb-1">2. Mengatasi Pemberitahuan Cookie di HFM WebTerminal</div>
-                    <p>Browser memblokir penyimpanan cookie pihak ketiga di dalam kotak iframe. Klik tombol hijau <strong>Jendela Pendamping HFM ⧉</strong> untuk membuka terminal HFM sebagai jendela sejajar di sisi kanan layar—di jendela tersebut klik <em>Terima Semua</em> akan tersimpan permanen.</p>
+                    <p>Klik tombol hijau <strong>Jendela Pendamping HFM ⧉</strong> untuk membuka terminal HFM sebagai jendela sejajar di sisi kanan layar—di jendela tersebut klik <em>Terima Semua</em> akan tersimpan permanen.</p>
                 </div>
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
-                    <div class="font-bold text-emerald-400 mb-1">3. Otomasi Penuh MT4 / MT5</div>
-                    <p>Klik <strong>Hubung MT4/MT5</strong> di bilah atas untuk memasukkan URL Webhook Bridge Anda sehingga setiap klik tombol <strong>BUY/SELL MARKET</strong> langsung mengeksekusi order ke terminal MT4/MT5 Anda.</p>
+                    <div class="font-bold text-emerald-400 mb-1">3. Membaca Tanda Eksekusi Langsung</div>
+                    <p>Kotak <strong>Tanda Eksekusi Langsung</strong> berkedip hijau/merah ketika tren EMA sejajar, volatilitas ATR sehat, dan jarak harga masih rapat (&le; 0.42 ATR).</p>
                 </div>
             </div>
         </div>
@@ -738,6 +781,10 @@
             isChartExpanded: false,
             goldTvSymbol: 'OANDA:XAUUSD',
             webTraderUrl: 'https://webterminal.hfm.com/sv/id/mt5/live',
+            bridgeMode: 'METAAPI', // 'METAAPI' | 'WEBHOOK'
+            metaApiAccountId: '',
+            metaApiToken: '',
+            metaApiRegion: 'london',
             webhookUrl: '',
             brokerSymbol: 'XAUUSD',
             autoPilot: true,
@@ -859,7 +906,7 @@
             setTimeout(() => {
                 toast.style.opacity = '0';
                 setTimeout(() => toast.remove(), 300);
-            }, 3400);
+            }, 3600);
         }
 
         function playGentleAlertTone(direction) {
@@ -878,9 +925,7 @@
                 gain.connect(ctx.destination);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.26);
-            } catch (e) {
-                // Ignore audio block before user gesture
-            }
+            } catch (e) {}
         }
 
         window.toggleSoundAlert = function() {
@@ -948,7 +993,9 @@
             const meta = SYMBOL_META[state.symbol];
             state.brokerSymbol = meta ? meta.tdSymbol.replace('/', '') : state.symbol;
             const brokerInput = document.getElementById('brokerSymbolInput');
+            const brokerInputMeta = document.getElementById('brokerSymbolInputMeta');
             if (brokerInput) brokerInput.value = state.brokerSymbol;
+            if (brokerInputMeta) brokerInputMeta.value = state.brokerSymbol;
 
             const goldBtn = document.getElementById('tvGoldFeedBtn');
             if (goldBtn) {
@@ -997,7 +1044,7 @@
             runTechnicalAnalysis();
         };
 
-        // -------------------- MARKET DATA ENGINE (MULTI-ENDPOINT + FALLBACK) --------------------
+        // -------------------- MARKET DATA ENGINE --------------------
         function startAutoRefreshLoop() {
             if (state.refreshTimer) clearInterval(state.refreshTimer);
             state.refreshTimer = setInterval(() => {
@@ -1044,9 +1091,7 @@
                         runTechnicalAnalysis();
                         return;
                     }
-                } catch (e) {
-                    // Fall through to free live or simulation
-                }
+                } catch (e) {}
             }
 
             if (isForex) {
@@ -1056,7 +1101,6 @@
                 return;
             }
 
-            // Multi-Endpoint Free Live Binance Feed
             const endpoints = [
                 `https://data-api.binance.vision/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`,
                 `https://api1.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=90`,
@@ -1086,12 +1130,9 @@
                         runTechnicalAnalysis();
                         return;
                     }
-                } catch (err) {
-                    // Try next endpoint
-                }
+                } catch (err) {}
             }
 
-            // Fallback to smooth real-time simulation if network blocked
             generateSimulatedCandles();
             updateConnectionBadge('SIMULASI', 'Fallback Simulasi');
             runTechnicalAnalysis();
@@ -1225,7 +1266,6 @@
                 ema9, ema21, ema50, rsi, atr, support, resistance, emaDistAtr
             };
 
-            // Evaluate 4 Scalping Pillars
             const wib = getWibTimeParts();
             const sessionInfo = evaluateWibSession(wib.hours);
             const volRatio = atr / lastClose;
@@ -1242,7 +1282,6 @@
             const hasRoom = (trendDir.startsWith('BULLISH') && roomUp > atr * 0.6) ||
                             (trendDir.startsWith('BEARISH') && roomDown > atr * 0.6);
 
-            // Compute Score & Direction
             let score = 45;
             if (sessionInfo.quality === 'GOOD') score += 15;
             else if (sessionInfo.quality === 'OK') score += 8;
@@ -1262,7 +1301,6 @@
                                  emaDistAtr <= 0.42 &&
                                  volHealthy;
 
-            // Calculate Entry, SL, TP1, TP2
             const bufferMult = state.slBufferEnabled ? 1.35 : 1.15;
             const slDist = Math.max(atr * bufferMult, lastClose * 0.0005);
             const tp1Dist = slDist * 1.5;
@@ -1293,7 +1331,6 @@
                 drawAiCanvasChart();
             }
 
-            // Trigger Auto-Alert & Auto-History if Instant Ready changes
             if (instantReady) {
                 const sigKey = `${state.symbol}_${state.timeframe}_${direction}`;
                 if (state.lastAlertSignature !== sigKey) {
@@ -1313,13 +1350,11 @@
             const ind = state.indicators;
             const sig = state.signal;
 
-            // Header / Pair Price
             document.getElementById('livePriceDisplay').textContent = formatPrice(state.livePrice);
             const pctEl = document.getElementById('priceChangeDisplay');
             pctEl.textContent = `${state.priceChangePct >= 0 ? '+' : ''}${state.priceChangePct.toFixed(2)}%`;
             pctEl.className = `text-[10px] font-mono font-bold mt-0.5 ${state.priceChangePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-            // Indicators Left Column
             document.getElementById('indEma9').textContent = formatPrice(ind.ema9);
             document.getElementById('indEma21').textContent = formatPrice(ind.ema21);
             document.getElementById('indEma50').textContent = formatPrice(ind.ema50);
@@ -1333,7 +1368,6 @@
             document.getElementById('indSupport').textContent = formatPrice(ind.support);
             document.getElementById('indResistance').textContent = formatPrice(ind.resistance);
 
-            // Verdict & 4 Pillars
             const verdictCard = document.getElementById('scalpVerdictCard');
             const verdictTitle = document.getElementById('scalpVerdictTitle');
             const strategyTag = document.getElementById('scalpStrategyTag');
@@ -1360,7 +1394,6 @@
                 verdictDesc.textContent = 'Struktur EMA belum sejajar penuh atau RSI netral; hindari entry terburu-buru.';
             }
 
-            // 4 Pillars Text
             const p1 = document.getElementById('pillarSessionStatus');
             p1.textContent = sessionInfo.label;
             p1.className = `font-bold truncate block text-[10px] ${sessionInfo.quality === 'GOOD' ? 'text-emerald-300' : 'text-amber-300'}`;
@@ -1384,7 +1417,6 @@
             p4.textContent = hasRoom ? 'Lega ke Target' : 'Dekat S/R';
             p4.className = `font-bold truncate block text-[10px] ${hasRoom ? 'text-emerald-300' : 'text-slate-300'}`;
 
-            // 4 Price Level Boxes
             document.getElementById('valEntry').textContent = formatPrice(sig.entry);
             document.getElementById('valSl').textContent = formatPrice(sig.sl);
             document.getElementById('valTp1').textContent = formatPrice(sig.tp1);
@@ -1392,7 +1424,6 @@
             document.getElementById('btnSellPrice').textContent = formatPrice(sig.entry);
             document.getElementById('btnBuyPrice').textContent = formatPrice(sig.entry);
 
-            // Instant Execution Beacon (Right Panel)
             const beacon = document.getElementById('instantExecBeacon');
             const beaconTitle = document.getElementById('beaconActionTitle');
             const beaconHint = document.getElementById('beaconActionHint');
@@ -1634,7 +1665,6 @@
             const ctx = canvas.getContext('2d');
             ctx.scale(dpr, dpr);
 
-            // Background
             ctx.fillStyle = '#080c14';
             ctx.fillRect(0, 0, width, height);
 
@@ -1656,7 +1686,6 @@
 
             const yOf = (price) => padT + ((maxP - price) / (maxP - minP)) * chartH;
 
-            // Grid lines
             ctx.strokeStyle = 'rgba(30, 41, 59, 0.65)';
             ctx.lineWidth = 1;
             for (let i = 0; i <= 4; i++) {
@@ -1672,7 +1701,6 @@
                 ctx.fillText(formatPrice(pVal), width - padR + 6, y + 3);
             }
 
-            // Candlesticks
             const stepX = chartW / candles.length;
             const bodyW = Math.max(3, stepX * 0.62);
 
@@ -1682,13 +1710,11 @@
                 ctx.strokeStyle = isUp ? '#10b981' : '#f43f5e';
                 ctx.fillStyle = isUp ? '#10b981' : '#f43f5e';
 
-                // Wick
                 ctx.beginPath();
                 ctx.moveTo(x, yOf(c.high));
                 ctx.lineTo(x, yOf(c.low));
                 ctx.stroke();
 
-                // Body
                 const yOpen = yOf(c.open);
                 const yClose = yOf(c.close);
                 const top = Math.min(yOpen, yClose);
@@ -1696,7 +1722,6 @@
                 ctx.fillRect(x - bodyW / 2, top, bodyW, h);
             });
 
-            // EMA Lines
             const drawLine = (arr, color) => {
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 1.5;
@@ -1713,7 +1738,6 @@
             drawLine(ema21, '#fbbf24');
             drawLine(ema50, '#c084fc');
 
-            // Entry, SL, TP1 Horizontal Projections
             const drawLevelTag = (price, label, color) => {
                 if (!price) return;
                 const y = yOf(price);
@@ -1739,7 +1763,27 @@
             drawLevelTag(sig.tp1, 'TP1', '#34d399');
         }
 
-        // -------------------- HFM WEBTRADER COMPANION POPUP & BRIDGE --------------------
+        // -------------------- METAAPI CLOUD, WEBHOOK BRIDGE & HFM WEBTRADER --------------------
+        window.switchBridgeMode = function(mode) {
+            state.bridgeMode = mode;
+            const btnMeta = document.getElementById('bridgeTabMetaApi');
+            const btnWeb = document.getElementById('bridgeTabWebhook');
+            const panelMeta = document.getElementById('metaApiConfigPanel');
+            const panelWeb = document.getElementById('webhookConfigPanel');
+
+            if (mode === 'METAAPI') {
+                btnMeta.className = 'py-1.5 rounded-lg bg-cyan-600 text-white font-extrabold text-[11px] transition';
+                btnWeb.className = 'py-1.5 rounded-lg bg-transparent text-slate-300 hover:text-white font-bold text-[11px] transition';
+                panelMeta.classList.remove('hidden');
+                panelWeb.classList.add('hidden');
+            } else {
+                btnWeb.className = 'py-1.5 rounded-lg bg-cyan-600 text-white font-extrabold text-[11px] transition';
+                btnMeta.className = 'py-1.5 rounded-lg bg-transparent text-slate-300 hover:text-white font-bold text-[11px] transition';
+                panelWeb.classList.remove('hidden');
+                panelMeta.classList.add('hidden');
+            }
+        };
+
         window.openHfmCompanionPopup = function() {
             const url = state.webTraderUrl || 'https://webterminal.hfm.com/sv/id/mt5/live';
             const popupW = Math.min(920, Math.floor(window.screen.availWidth * 0.56));
@@ -1754,14 +1798,6 @@
             }
         };
 
-        window.setWebTraderPreset = function(url) {
-            state.webTraderUrl = url;
-            document.getElementById('webTraderUrlInput').value = url;
-            const iframe = document.getElementById('webTraderIframe');
-            if (iframe) iframe.src = url;
-            showToast('URL WebTrader Diperbarui', url, 'info');
-        };
-
         window.applyWebTraderUrl = function() {
             const url = document.getElementById('webTraderUrlInput').value.trim();
             if (!url) return;
@@ -1774,21 +1810,64 @@
         };
 
         window.saveBridgeSettings = function() {
-            state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
-            state.brokerSymbol = document.getElementById('brokerSymbolInput').value.trim() || 'XAUUSD';
             const dot = document.getElementById('bridgeStatusDot');
             const badge = document.getElementById('bridgeModalBadge');
-            if (state.webhookUrl) {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-                badge.textContent = 'Terhubung';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
-                showToast('Webhook MT4/MT5 Aktif', `Order BUY/SELL akan diteruskan ke ${state.brokerSymbol}.`, 'success');
+
+            if (state.bridgeMode === 'METAAPI') {
+                state.metaApiAccountId = document.getElementById('metaApiAccountIdInput').value.trim();
+                state.metaApiToken = document.getElementById('metaApiTokenInput').value.trim();
+                state.metaApiRegion = document.getElementById('metaApiRegionSelect').value;
+                state.brokerSymbol = document.getElementById('brokerSymbolInputMeta').value.trim() || 'XAUUSD';
+
+                if (state.metaApiAccountId && state.metaApiToken) {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                    badge.textContent = 'MetaApi Aktif';
+                    badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
+                    showToast('MetaApi MT5 Terhubung!', `Order BUY/SELL akan langsung dieksekusi ke akun MT5 (${state.brokerSymbol}).`, 'success');
+                } else {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+                    badge.textContent = 'Nonaktif';
+                    showToast('Data Belum Lengkap', 'Isi Account ID & API Token dari MetaApi.', 'warning');
+                    return;
+                }
             } else {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
-                badge.textContent = 'Nonaktif';
-                badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400';
+                state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+                state.brokerSymbol = document.getElementById('brokerSymbolInput').value.trim() || 'XAUUSD';
+
+                if (state.webhookUrl) {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                    badge.textContent = 'Webhook Aktif';
+                    badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
+                    showToast('Webhook MT4/MT5 Aktif', `Order BUY/SELL diteruskan ke ${state.brokerSymbol}.`, 'success');
+                } else {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+                }
             }
             closeModal('bridgeModal');
+        };
+
+        window.testMetaApiConnection = async function() {
+            const accId = document.getElementById('metaApiAccountIdInput').value.trim();
+            const token = document.getElementById('metaApiTokenInput').value.trim();
+            const region = document.getElementById('metaApiRegionSelect').value;
+            if (!accId || !token) {
+                showToast('Isi Account ID & Token', 'Salin Account ID (dari menu MT Accounts) dan Token (dari API Access).', 'warning');
+                return;
+            }
+            try {
+                const url = `https://mt-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accId}/account-information`;
+                const res = await fetch(url, {
+                    headers: { 'auth-token': token }
+                });
+                const data = await res.json();
+                if (res.ok && data.balance !== undefined) {
+                    showToast('Tersambung ke MT5 HFM!', `Broker: ${data.broker || 'HFM'} • Saldo: $${data.balance}`, 'success');
+                } else {
+                    showToast('Gagal Verifikasi MetaApi', data.message || 'Pastikan Account ID & Region sesuai dan akun sudah Deployed.', 'danger');
+                }
+            } catch (e) {
+                showToast('Error Koneksi MetaApi', 'Periksa koneksi internet atau region server MetaApi.', 'danger');
+            }
         };
 
         window.testWebhookBridge = async function() {
@@ -1866,8 +1945,40 @@
             renderOpenPositions();
             playGentleAlertTone(side);
 
-            // Send to MT4/MT5 Webhook Bridge if configured
-            if (state.webhookUrl) {
+            // 1. Direct MetaApi Cloud Execution
+            if (state.bridgeMode === 'METAAPI' && state.metaApiAccountId && state.metaApiToken) {
+                try {
+                    const url = `https://mt-client-api-v1.${state.metaApiRegion}.agiliumtrade.ai/users/current/accounts/${state.metaApiAccountId}/trade`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'auth-token': state.metaApiToken
+                        },
+                        body: JSON.stringify({
+                            actionType: side === 'BUY' ? 'ORDER_TYPE_BUY' : 'ORDER_TYPE_SELL',
+                            symbol: state.brokerSymbol,
+                            volume: pos.lot,
+                            stopLoss: Number(formatPrice(sl)),
+                            takeProfit: Number(formatPrice(tp1)),
+                            comment: 'AI_Scalp_Terminal'
+                        })
+                    });
+                    const result = await res.json();
+                    if (res.ok && result.stringCode === 'TRADE_RETCODE_DONE') {
+                        showToast(`SUKSES EKSEKUSI MT5 HFM (${side})!`, `${state.brokerSymbol} • ${pos.lot.toFixed(2)} lot • Order #${result.orderId || 'OK'}`, side === 'BUY' ? 'success' : 'danger');
+                    } else {
+                        showToast(`Respon MT5: ${result.message || result.stringCode || 'Cek Simbol/Margin'}`, `Pastikan simbol "${state.brokerSymbol}" sesuai Market Watch HFM.`, 'warning');
+                    }
+                    return;
+                } catch (e) {
+                    showToast(`Gagal Kirim ke MetaApi`, `Periksa koneksi internet Anda.`, 'danger');
+                    return;
+                }
+            }
+
+            // 2. Custom Webhook Bridge Execution
+            if (state.bridgeMode === 'WEBHOOK' && state.webhookUrl) {
                 try {
                     await fetch(state.webhookUrl, {
                         method: 'POST',
@@ -1886,9 +1997,11 @@
                 } catch (e) {
                     showToast(`Posisi ${side} Dibuka (Lokal)`, `Webhook gagal dijangkau, posisi dicatat di panel aktif.`, 'warning');
                 }
-            } else {
-                showToast(`Eksekusi ${side} Market Aktif`, `${pos.symbolName} • Lot ${pos.lot.toFixed(2)} @ ${formatPrice(entry)}`, side === 'BUY' ? 'success' : 'danger');
+                return;
             }
+
+            // 3. Local Simulator Tracking
+            showToast(`Eksekusi ${side} Market Aktif`, `${pos.symbolName} • Lot ${pos.lot.toFixed(2)} @ ${formatPrice(entry)}`, side === 'BUY' ? 'success' : 'danger');
         };
 
         window.closeOpenPosition = function(posId) {
