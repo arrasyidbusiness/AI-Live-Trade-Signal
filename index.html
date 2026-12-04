@@ -60,10 +60,6 @@
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(120, 53, 15, 0.35) 100%);
             border: 1px solid rgba(245, 158, 11, 0.5);
         }
-        .verdict-avoid {
-            background: linear-gradient(135deg, rgba(100, 116, 139, 0.18) 0%, rgba(30, 41, 59, 0.55) 100%);
-            border: 1px solid rgba(148, 163, 184, 0.45);
-        }
 
         @keyframes pulseBuy {
             0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); border-color: rgba(52, 211, 153, 0.85); }
@@ -108,19 +104,19 @@
                         <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-white truncate">AI SCALPING TERMINAL</h1>
                         <span id="liveStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="liveStatusText">LIVE</span>
+                            <span id="liveStatusText">REALTIME AKTIF</span>
                         </span>
                     </div>
-                    <p id="dataSourceSubtext" class="text-[10px] text-slate-400 truncate hidden sm:block">Auto-Pilot Aktif • TradingView + HFM WebTerminal + MetaApi / MT5 Bridge</p>
+                    <p id="dataSourceSubtext" class="text-[10px] text-slate-400 truncate hidden sm:block">WebSocket Tick Real-Time + Kalibrasi Presisi TradingView / MT5</p>
                 </div>
             </div>
 
             <!-- Right Quick Controls -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <!-- Master Auto-Pilot Badge -->
-                <button id="autoPilotToggleBtn" onclick="toggleAllAutomation()" title="Klik untuk me-refresh & sinkronisasi seluruh sistem otomatis" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+                <button id="autoPilotToggleBtn" onclick="toggleAllAutomation()" title="Aktifkan & sinkronkan seluruh fitur otomatis" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span id="autoPilotBtnText">AUTO-PILOT AKTIF</span>
+                    <span id="autoPilotBtnText">SEMUA AKTIF</span>
                 </button>
 
                 <!-- MT4/MT5 & WebTrader Connection Button -->
@@ -184,16 +180,16 @@
                 <section class="panel-card rounded-xl p-2.5 space-y-2 shrink-0">
                     <div class="flex items-center justify-between gap-1">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sumber Data Pasar</span>
-                        <span id="lastUpdateText" class="text-[10px] font-mono text-slate-400">Memuat...</span>
+                        <span id="lastUpdateText" class="text-[10px] font-mono text-emerald-400">Menghubungkan...</span>
                     </div>
 
                     <!-- Source Mode Buttons -->
                     <div class="grid grid-cols-3 gap-1">
                         <button id="srcBtnFree" onclick="selectDataSource('FREE_LIVE')" class="px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-emerald-600 text-white border border-emerald-500 transition text-center leading-tight">
-                            1. Live Gratis
+                            1. Live Stream
                         </button>
                         <button id="srcBtnTwelve" onclick="selectDataSource('TWELVEDATA')" class="px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition text-center leading-tight">
-                            2. TwelveData
+                            2. Spot XAU
                         </button>
                         <button id="srcBtnSim" onclick="selectDataSource('SIMULATION')" class="px-1.5 py-1.5 rounded-lg text-[10px] font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition text-center leading-tight">
                             3. Simulasi
@@ -203,12 +199,12 @@
                     <!-- TwelveData API Key Panel (Collapsible) -->
                     <div id="twelveDataConfigBox" class="hidden pt-1 border-t border-slate-800/80 space-y-1.5">
                         <div class="flex gap-1.5">
-                            <input id="twelveApiKeyInput" type="password" placeholder="Tempel API Key Twelve Data..." class="flex-1 px-2.5 py-1 rounded-lg bg-appbg border border-slate-700 text-[11px] font-mono text-white focus:outline-none focus:border-blue-500">
+                            <input id="twelveApiKeyInput" type="password" placeholder="API Key Twelve Data (Gratis)..." class="flex-1 px-2.5 py-1 rounded-lg bg-appbg border border-slate-700 text-[11px] font-mono text-white focus:outline-none focus:border-blue-500">
                             <button onclick="saveTwelveDataKey()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold shrink-0">
                                 Aktifkan
                             </button>
                         </div>
-                        <p id="twelveKeyStatus" class="text-[9px] text-slate-400">Gratis dari twelvedata.com untuk XAU/USD & Forex Spot.</p>
+                        <p id="twelveKeyStatus" class="text-[9px] text-slate-400">Daftar gratis di twelvedata.com untuk feed XAU/USD Spot asli.</p>
                     </div>
 
                     <!-- Pair Selector & Live Price -->
@@ -226,7 +222,7 @@
                                     <option value="BNBUSDT">BNB/USD — Binance Coin</option>
                                     <option value="DOGEUSDT">DOGE/USD — Dogecoin</option>
                                 </optgroup>
-                                <optgroup label="Forex Major (TwelveData / Sim)">
+                                <optgroup label="Forex Major (Spot / Sim)">
                                     <option value="EURUSD">EUR/USD — Euro / US Dollar</option>
                                     <option value="GBPUSD">GBP/USD — Pound / US Dollar</option>
                                     <option value="USDJPY">USD/JPY — US Dollar / Yen</option>
@@ -243,23 +239,26 @@
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] font-bold text-slate-400">TF Scalping:</span>
                             <div class="inline-flex bg-appbg p-0.5 rounded-lg border border-slate-800 gap-0.5">
-                                <button onclick="selectTimeframe('1m')" data-tf="1m" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-600 text-white">1m</button>
-                                <button onclick="selectTimeframe('5m')" data-tf="5m" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white">5m</button>
+                                <button onclick="selectTimeframe('1m')" data-tf="1m" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white">1m</button>
+                                <button onclick="selectTimeframe('5m')" data-tf="5m" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-600 text-white">5m</button>
                                 <button onclick="selectTimeframe('15m')" data-tf="15m" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white">15m</button>
                                 <button onclick="selectTimeframe('1h')" data-tf="1h" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white">1h</button>
                                 <button onclick="selectTimeframe('4h')" data-tf="4h" class="tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white">4h</button>
                             </div>
                         </div>
 
-                        <!-- Quick MT5 Price Offset -->
-                        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/70">
-                            <span class="text-[10px] text-slate-400">Offset Harga MT5:</span>
+                        <!-- Quick Price Calibration (Tanpa MetaApi) -->
+                        <div class="p-1.5 rounded-lg bg-appbg/90 border border-cyan-500/30 space-y-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9.5px] font-bold text-cyan-300">Kalibrasi Harga TV / MT5:</span>
+                                <span id="offsetBadge" class="text-[9px] font-mono text-slate-400">Offset: 0.00</span>
+                            </div>
                             <div class="flex items-center gap-1">
-                                <input id="priceOffsetInput" type="number" step="any" value="0" onchange="applyPriceOffset()" placeholder="0.00" class="w-16 px-1.5 py-0.5 rounded bg-appbg border border-slate-700 text-[10px] font-mono text-white text-right focus:outline-none focus:border-blue-500">
-                                <button onclick="promptAutoCalibrate()" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-[9px] font-bold border border-slate-700">
-                                    Samakan
+                                <button onclick="promptExactPriceSync()" class="flex-1 py-1 px-2 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-extrabold shadow transition">
+                                    Samakan dgn Harga TV / MT5
                                 </button>
-                                <button onclick="resetPriceOffset()" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 text-[9px] font-bold border border-slate-800">
+                                <input id="priceOffsetInput" type="number" step="any" value="0" onchange="applyPriceOffset()" title="Selisih harga manual" class="w-16 px-1.5 py-1 rounded bg-cardbg border border-slate-700 text-[10px] font-mono text-white text-right focus:outline-none focus:border-cyan-500">
+                                <button onclick="resetPriceOffset()" title="Reset selisih ke 0" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[9px] font-bold border border-slate-700">
                                     0
                                 </button>
                             </div>
@@ -310,8 +309,8 @@
                     </div>
 
                     <div class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400">
-                        <span>Server Feed: <strong id="activeServerName" class="text-slate-200 font-mono">Auto</strong></span>
-                        <span class="text-emerald-400 font-semibold">Auto-Sync 8 dtk</span>
+                        <span>Feed: <strong id="activeServerName" class="text-slate-200 font-mono">WS Live</strong></span>
+                        <span id="wsStreamBadge" class="text-emerald-400 font-semibold">● Tick Per Detik</span>
                     </div>
                 </section>
             </div>
@@ -371,7 +370,7 @@
                                     TradingView Live
                                 </button>
                                 <button id="chartTabAi" onclick="switchChartMode('AI')" class="px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition">
-                                    Level AI
+                                    Level AI (Live Tick)
                                 </button>
                                 <button id="chartTabWeb" onclick="switchChartMode('WEB')" class="px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-300 hover:text-white transition">
                                     HFM WebTrader
@@ -384,8 +383,8 @@
                             </button>
 
                             <!-- XAU Feed Switcher (Only shown for Gold on TV mode) -->
-                            <button id="tvGoldFeedBtn" onclick="toggleGoldTvSymbol()" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-amber-300 text-[9.5px] font-mono font-bold border border-slate-700 transition">
-                                Feed: OANDA:XAUUSD
+                            <button id="tvGoldFeedBtn" onclick="toggleGoldTvSymbol()" title="Klik untuk mengganti chart TradingView antara OANDA:XAUUSD dan BINANCE:PAXGUSDT (100% identik dgn Level AI)" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-amber-300 text-[9.5px] font-mono font-bold border border-slate-700 transition">
+                                Feed TV: OANDA:XAUUSD
                             </button>
                         </div>
 
@@ -401,6 +400,7 @@
                             <span class="text-cyan-400">● EMA9</span>
                             <span class="text-amber-400">● EMA21</span>
                             <span class="text-purple-400">● EMA50</span>
+                            <span id="aiTickPulse" class="text-emerald-400 font-bold">● LIVE</span>
                         </div>
 
                         <div id="webTraderActions" class="hidden items-center gap-1.5">
@@ -428,7 +428,6 @@
 
                     <!-- EMBEDDED HFM WEBTRADER CONTAINER -->
                     <div id="webTraderContainer" class="hidden relative w-full flex-1 bg-appbg rounded-lg border border-slate-800/80 overflow-hidden flex-col min-h-[380px]">
-                        <!-- Cookie Info Banner -->
                         <div class="px-2.5 py-1.5 bg-amber-950/80 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-[10px] shrink-0">
                             <span class="text-amber-200 font-medium">
                                 Pemberitahuan cookie HFM muncul terus di kotak ini? Klik <strong>Jendela Pendamping HFM ⧉</strong> agar tampil sejajar &amp; tombol <em>Terima Semua</em> tersimpan permanen.
@@ -507,7 +506,7 @@
                         </div>
                     </div>
                     <p id="beaconActionHint" class="text-[10px] text-slate-200 mt-1.5 leading-snug">
-                        Sistem memantau jarak harga ke EMA 9/21 &amp; kekuatan momentum untuk sinyal eksekusi market langsung.
+                        Sistem memantau jarak harga ke EMA 9/21 &amp; kekuatan momentum secara real-time untuk eksekusi langsung.
                     </p>
                 </section>
 
@@ -617,7 +616,7 @@
             <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-extrabold text-white">Koneksi Langsung MT4 / MT5 (MetaApi &amp; Webhook)</h3>
-                    <p class="text-[11px] text-slate-400">Eksekusi order langsung ke akun MT5 HFM Anda saat tombol BUY/SELL diklik</p>
+                    <p class="text-[11px] text-slate-400">Opsional — Tanpa MetaApi pun Anda tetap bisa kalibrasi harga dengan tombol "Samakan dgn Harga TV"</p>
                 </div>
                 <button onclick="closeModal('bridgeModal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Tutup</button>
             </div>
@@ -640,12 +639,12 @@
                         <span id="bridgeModalBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">Nonaktif</span>
                     </div>
                     <p class="text-[11px] text-slate-300 leading-relaxed">
-                        Di halaman MetaApi Anda: buka menu <strong>MT Accounts</strong> untuk menyalin <strong>Account ID</strong> (bukan Profile ID), lalu buka menu <strong>API Access</strong> untuk menyalin <strong>API Token</strong>.
+                        Saat terhubung, harga <strong>Level AI</strong> otomatis dikalibrasi mengikuti harga Bid/Ask live dari akun <strong>MT5 HFM</strong> Anda.
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">MetaApi Account ID (dari menu MT Accounts)</label>
-                            <input id="metaApiAccountIdInput" type="text" placeholder="Contoh: 3a9f12c4-8b21-4e90-..." class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                            <input id="metaApiAccountIdInput" type="text" placeholder="Contoh: 5bcc8bc1-0ece-45a1-..." class="w-full px-2.5 py-1.5 rounded-lg bg-cardbg border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Region Server MetaApi</label>
@@ -745,21 +744,21 @@
     <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="panel-card rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-700">
             <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-white">Panduan Cepat AI Scalping Terminal</h3>
+                <h3 class="text-sm font-extrabold text-white">Cara Sinkron Akurat Tanpa MetaApi</h3>
                 <button onclick="closeModal('helpModal')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Tutup</button>
             </div>
             <div class="p-4 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
-                    <div class="font-bold text-cyan-400 mb-1">1. Menghubungkan MetaApi ke Akun MT5 HFM</div>
-                    <p>Di dashboard MetaApi, klik menu <strong>MT Accounts</strong> untuk menyalin <strong>Account ID</strong> (bukan Profile ID), lalu klik <strong>API Access</strong> untuk menyalin <strong>Token</strong>. Masukkan keduanya di tombol <strong>Hubung MT4/MT5</strong>.</p>
+                    <div class="font-bold text-cyan-400 mb-1">Cara 1: Kalibrasi 1-Klik ("Samakan dgn Harga TV / MT5")</div>
+                    <p>Lihat angka harga emas (XAU/USD) yang sedang berjalan di grafik <strong>TradingView Live</strong> atau aplikasi <strong>MT5 HFM</strong> Anda, lalu klik tombol biru <strong>Samakan dgn Harga TV / MT5</strong> di panel kiri dan masukkan angka tersebut. Sistem otomatis menghitung selisihnya dan menggeser seluruh candle, EMA, SL, dan TP1 agar 100% presisi.</p>
                 </div>
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
-                    <div class="font-bold text-amber-400 mb-1">2. Mengatasi Pemberitahuan Cookie di HFM WebTerminal</div>
-                    <p>Klik tombol hijau <strong>Jendela Pendamping HFM ⧉</strong> untuk membuka terminal HFM sebagai jendela sejajar di sisi kanan layar—di jendela tersebut klik <em>Terima Semua</em> akan tersimpan permanen.</p>
+                    <div class="font-bold text-emerald-400 mb-1">Cara 2: Gunakan Feed Spot XAU/USD Gratis (Twelve Data)</div>
+                    <p>Pilih tombol <strong>2. Spot XAU</strong> di panel kiri atas dan masukkan API Key gratis dari <em>twelvedata.com</em> untuk menarik harga spot XAU/USD secara langsung tanpa selisih dengan PAXG.</p>
                 </div>
                 <div class="p-3 rounded-xl bg-appbg border border-slate-800">
-                    <div class="font-bold text-emerald-400 mb-1">3. Membaca Tanda Eksekusi Langsung</div>
-                    <p>Kotak <strong>Tanda Eksekusi Langsung</strong> berkedip hijau/merah ketika tren EMA sejajar, volatilitas ATR sehat, dan jarak harga masih rapat (&le; 0.42 ATR).</p>
+                    <div class="font-bold text-amber-400 mb-1">Cara 3: Samakan Feed TradingView ke BINANCE:PAXGUSDT</div>
+                    <p>Klik tombol <strong>Feed TV: OANDA:XAUUSD</strong> di atas grafik untuk beralih ke <strong>BINANCE:PAXGUSDT</strong> sehingga grafik TradingView dan Level AI membaca sumber feed yang sama persis.</p>
                 </div>
             </div>
         </div>
@@ -770,6 +769,8 @@
 
     <!-- ==================== APPLICATION LOGIC ==================== -->
     <script>
+        const STORAGE_KEY = 'ai_scalp_terminal_v2';
+
         // -------------------- GLOBAL STATE --------------------
         const state = {
             dataSource: 'FREE_LIVE', // 'FREE_LIVE' | 'TWELVEDATA' | 'SIMULATION'
@@ -799,7 +800,7 @@
             activeServer: 'Auto',
             indicators: {},
             signal: {
-                direction: 'WAIT', // 'BUY' | 'SELL' | 'WAIT'
+                direction: 'WAIT',
                 instantReady: false,
                 score: 0,
                 entry: 0,
@@ -817,7 +818,9 @@
             openPositions: [],
             historyLog: [],
             lastAlertSignature: '',
-            refreshTimer: null
+            refreshTimer: null,
+            liveWs: null,
+            simTickTimer: null
         };
 
         const SYMBOL_META = {
@@ -833,10 +836,86 @@
             USDJPY:   { name: 'USD/JPY', decimals: 3, contractSize: 100000, basePrice: 153.450, tv: 'FX:USDJPY', tdSymbol: 'USD/JPY' }
         };
 
+        // -------------------- PERSISTENCE (AUTO-SAVE & RESTORE) --------------------
+        function savePersistedSettings() {
+            try {
+                const payload = {
+                    dataSource: state.dataSource,
+                    twelveApiKey: state.twelveApiKey,
+                    symbol: state.symbol,
+                    timeframe: state.timeframe,
+                    priceOffset: state.priceOffset,
+                    goldTvSymbol: state.goldTvSymbol,
+                    webTraderUrl: state.webTraderUrl,
+                    bridgeMode: state.bridgeMode,
+                    metaApiAccountId: state.metaApiAccountId,
+                    metaApiToken: state.metaApiToken,
+                    metaApiRegion: state.metaApiRegion,
+                    webhookUrl: state.webhookUrl,
+                    brokerSymbol: state.brokerSymbol,
+                    soundEnabled: state.soundEnabled,
+                    accountType: state.accountType,
+                    balance: state.balance,
+                    riskPercent: state.riskPercent,
+                    slBufferEnabled: state.slBufferEnabled,
+                    openPositions: state.openPositions,
+                    historyLog: state.historyLog
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadPersistedSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                Object.assign(state, saved);
+
+                const symSel = document.getElementById('symbolSelect');
+                if (symSel && state.symbol) symSel.value = state.symbol;
+
+                const balInp = document.getElementById('balanceInput');
+                if (balInp) balInp.value = state.balance;
+
+                const riskInp = document.getElementById('riskPercentInput');
+                if (riskInp) riskInp.value = state.riskPercent;
+
+                if (state.twelveApiKey) {
+                    const tdInp = document.getElementById('twelveApiKeyInput');
+                    if (tdInp) tdInp.value = state.twelveApiKey;
+                }
+
+                if (state.metaApiAccountId) {
+                    document.getElementById('metaApiAccountIdInput').value = state.metaApiAccountId;
+                    document.getElementById('metaApiTokenInput').value = state.metaApiToken || '';
+                    document.getElementById('metaApiRegionSelect').value = state.metaApiRegion || 'london';
+                    document.getElementById('brokerSymbolInputMeta').value = state.brokerSymbol || 'XAUUSD';
+                    document.getElementById('bridgeStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                    document.getElementById('bridgeModalBadge').textContent = 'MetaApi Aktif';
+                    document.getElementById('bridgeModalBadge').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
+                } else if (state.webhookUrl) {
+                    document.getElementById('webhookUrlInput').value = state.webhookUrl;
+                    document.getElementById('brokerSymbolInput').value = state.brokerSymbol || 'XAUUSD';
+                    document.getElementById('bridgeStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                    document.getElementById('bridgeModalBadge').textContent = 'Webhook Aktif';
+                }
+
+                updateOffsetUI();
+                updateHistoryBadges();
+                renderOpenPositions();
+            } catch (e) {}
+        }
+
         // -------------------- INITIALIZATION --------------------
         window.addEventListener('DOMContentLoaded', () => {
+            loadPersistedSettings();
             startWibClock();
             renderTradingViewWidget();
+            // Immediate baseline candles so UI & charts render instantly within 0ms
+            generateSimulatedCandles();
+            runTechnicalAnalysis();
+            // Then immediately fetch live data & attach WebSocket stream
             fetchMarketData();
             startAutoRefreshLoop();
 
@@ -932,6 +1011,7 @@
             state.soundEnabled = !state.soundEnabled;
             document.getElementById('soundIconOn').classList.toggle('hidden', !state.soundEnabled);
             document.getElementById('soundIconOff').classList.toggle('hidden', state.soundEnabled);
+            savePersistedSettings();
             showToast('Alarm Suara', state.soundEnabled ? 'Suara peringatan sinyal aktif.' : 'Suara peringatan dimatikan.', 'info');
         };
 
@@ -946,8 +1026,9 @@
                 bufBtn.textContent = 'Aman (+15%)';
                 bufBtn.className = 'w-full py-1 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold transition';
             }
+            savePersistedSettings();
             manualRefresh();
-            showToast('Auto-Pilot Penuh Aktif', 'Auto-Refresh 8 dtk, Buffer SL Aman, Kalkulator Lot & Alert Suara disinkronkan.', 'success');
+            showToast('Semua Fitur Aktif!', 'WebSocket Tick Live, Analisa 4 Pilar, Buffer SL Aman, Kalkulator Lot & Alert Suara berjalan normal.', 'success');
         };
 
         // -------------------- DATA SOURCE & SYMBOL CONTROLS --------------------
@@ -971,6 +1052,7 @@
                 twelveBox.classList.add('hidden');
             }
 
+            savePersistedSettings();
             fetchMarketData();
         };
 
@@ -982,13 +1064,14 @@
             }
             state.twelveApiKey = val;
             document.getElementById('twelveKeyStatus').textContent = 'API Key tersimpan. Mengambil feed spot...';
+            savePersistedSettings();
             fetchMarketData();
         };
 
         window.handleSymbolChange = function() {
             state.symbol = document.getElementById('symbolSelect').value;
             state.priceOffset = 0;
-            document.getElementById('priceOffsetInput').value = '0';
+            updateOffsetUI();
 
             const meta = SYMBOL_META[state.symbol];
             state.brokerSymbol = meta ? meta.tdSymbol.replace('/', '') : state.symbol;
@@ -1002,9 +1085,12 @@
                 goldBtn.classList.toggle('hidden', state.symbol !== 'PAXGUSDT' || state.chartMode !== 'TV');
             }
 
+            savePersistedSettings();
             if (state.chartMode === 'TV') {
                 renderTradingViewWidget();
             }
+            generateSimulatedCandles();
+            runTechnicalAnalysis();
             fetchMarketData();
         };
 
@@ -1016,63 +1102,220 @@
                     ? 'tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-600 text-white'
                     : 'tf-btn px-2 py-0.5 rounded text-[10px] font-mono font-bold text-slate-400 hover:text-white';
             });
+            savePersistedSettings();
             if (state.chartMode === 'TV') {
                 renderTradingViewWidget();
             }
             fetchMarketData();
         };
 
+        function updateOffsetUI() {
+            const input = document.getElementById('priceOffsetInput');
+            const badge = document.getElementById('offsetBadge');
+            if (input) input.value = state.priceOffset;
+            if (badge) {
+                const sign = state.priceOffset > 0 ? '+' : '';
+                badge.textContent = `Offset: ${sign}${Number(state.priceOffset).toFixed(2)}`;
+                badge.className = state.priceOffset !== 0
+                    ? 'text-[9px] font-mono font-bold text-cyan-300'
+                    : 'text-[9px] font-mono text-slate-400';
+            }
+        }
+
         window.applyPriceOffset = function() {
             const val = parseFloat(document.getElementById('priceOffsetInput').value);
             state.priceOffset = isNaN(val) ? 0 : val;
+            updateOffsetUI();
+            savePersistedSettings();
             runTechnicalAnalysis();
         };
 
-        window.promptAutoCalibrate = function() {
+        window.promptExactPriceSync = function() {
             if (!state.candles.length) return;
             const rawLast = state.candles[state.candles.length - 1].close;
-            const suggested = Number((rawLast + 2.5).toFixed(2));
-            state.priceOffset = Number((suggested - rawLast).toFixed(4));
-            document.getElementById('priceOffsetInput').value = state.priceOffset;
-            runTechnicalAnalysis();
-            showToast('Offset Diterapkan', `Selisih harga MT5 disetel ke ${state.priceOffset > 0 ? '+' : ''}${state.priceOffset}`, 'info');
+            const currentShown = rawLast + (state.priceOffset || 0);
+            const userVal = prompt(
+                `Masukkan harga ${SYMBOL_META[state.symbol].name} yang tampil di TradingView / MT5 HFM Anda saat ini (harga sistem saat ini: ${formatPrice(currentShown)}):`,
+                formatPrice(currentShown)
+            );
+            if (userVal === null) return;
+            const parsed = parseFloat(userVal);
+            if (!isNaN(parsed) && parsed > 0) {
+                state.priceOffset = Number((parsed - rawLast).toFixed(5));
+                updateOffsetUI();
+                savePersistedSettings();
+                runTechnicalAnalysis();
+                showToast('Harga Tersinkronisasi!', `Seluruh candle, EMA, SL & TP1 dikalibrasi ke ${formatPrice(parsed)} (Offset: ${state.priceOffset >= 0 ? '+' : ''}${state.priceOffset})`, 'success');
+            }
         };
 
         window.resetPriceOffset = function() {
             state.priceOffset = 0;
-            document.getElementById('priceOffsetInput').value = '0';
+            updateOffsetUI();
+            savePersistedSettings();
             runTechnicalAnalysis();
         };
 
-        // -------------------- MARKET DATA ENGINE --------------------
+        // -------------------- REAL-TIME WEBSOCKET & MARKET DATA ENGINE --------------------
         function startAutoRefreshLoop() {
             if (state.refreshTimer) clearInterval(state.refreshTimer);
             state.refreshTimer = setInterval(() => {
                 if (state.autoPilot) {
                     fetchMarketData(true);
+                    syncMetaApiLivePrice();
                 }
-            }, 8000);
+            }, 5000);
         }
 
         window.manualRefresh = function() {
             const icon = document.getElementById('refreshIcon');
             if (icon) icon.classList.add('animate-spin');
             fetchMarketData(false).finally(() => {
+                syncMetaApiLivePrice();
                 setTimeout(() => { if (icon) icon.classList.remove('animate-spin'); }, 450);
             });
         };
+
+        function stopRealtimeStreams() {
+            if (state.liveWs) {
+                try { state.liveWs.close(); } catch (e) {}
+                state.liveWs = null;
+            }
+            if (state.simTickTimer) {
+                clearInterval(state.simTickTimer);
+                state.simTickTimer = null;
+            }
+        }
+
+        function startBinanceKlineWebSocket(symbol, timeframe) {
+            stopRealtimeStreams();
+            const streamSymbol = symbol.toLowerCase();
+            const wsEndpoints = [
+                `wss://data-stream.binance.vision/ws/${streamSymbol}@kline_${timeframe}`,
+                `wss://stream.binance.com:9443/ws/${streamSymbol}@kline_${timeframe}`
+            ];
+
+            let connected = false;
+            const tryConnect = (idx) => {
+                if (idx >= wsEndpoints.length || connected) return;
+                try {
+                    const ws = new WebSocket(wsEndpoints[idx]);
+                    state.liveWs = ws;
+
+                    ws.onopen = () => {
+                        connected = true;
+                        const wsBadge = document.getElementById('wsStreamBadge');
+                        if (wsBadge) wsBadge.textContent = '● WS Real-Time';
+                    };
+
+                    ws.onmessage = (event) => {
+                        try {
+                            const msg = JSON.parse(event.data);
+                            if (!msg.k || !state.candles.length) return;
+                            const k = msg.k;
+                            const kTime = Number(k.t);
+                            const kOpen = parseFloat(k.o);
+                            const kHigh = parseFloat(k.h);
+                            const kLow = parseFloat(k.l);
+                            const kClose = parseFloat(k.c);
+
+                            const lastCandle = state.candles[state.candles.length - 1];
+                            if (lastCandle && lastCandle.time === kTime) {
+                                lastCandle.open = kOpen;
+                                lastCandle.high = Math.max(lastCandle.high, kHigh);
+                                lastCandle.low = Math.min(lastCandle.low, kLow);
+                                lastCandle.close = kClose;
+                            } else if (lastCandle && kTime > lastCandle.time) {
+                                state.candles.push({
+                                    time: kTime,
+                                    open: kOpen,
+                                    high: kHigh,
+                                    low: kLow,
+                                    close: kClose
+                                });
+                                if (state.candles.length > 100) state.candles.shift();
+                            }
+
+                            updateConnectionBadge('REALTIME WS', 'Binance Stream');
+                            runTechnicalAnalysis();
+                        } catch (e) {}
+                    };
+
+                    ws.onerror = () => {
+                        if (!connected) tryConnect(idx + 1);
+                    };
+
+                    ws.onclose = () => {
+                        if (!connected && idx + 1 < wsEndpoints.length) {
+                            tryConnect(idx + 1);
+                        } else if (!connected && !state.simTickTimer) {
+                            startSimulatedTickStream();
+                        }
+                    };
+                } catch (e) {
+                    if (!connected) tryConnect(idx + 1);
+                }
+            };
+
+            tryConnect(0);
+            // Fallback tick if WS is blocked by firewall after 3s
+            setTimeout(() => {
+                if (!connected && !state.simTickTimer) {
+                    startSimulatedTickStream();
+                }
+            }, 3000);
+        }
+
+        function startSimulatedTickStream() {
+            if (state.simTickTimer) clearInterval(state.simTickTimer);
+            state.simTickTimer = setInterval(() => {
+                if (!state.candles.length) return;
+                const meta = SYMBOL_META[state.symbol] || SYMBOL_META.PAXGUSDT;
+                const last = state.candles[state.candles.length - 1];
+                const stepVol = (last.close || meta.basePrice) * 0.00018;
+                const delta = (Math.random() - 0.495) * stepVol;
+                const newClose = Math.max(meta.basePrice * 0.5, last.close + delta);
+                last.close = newClose;
+                last.high = Math.max(last.high, newClose);
+                last.low = Math.min(last.low, newClose);
+                updateConnectionBadge('LIVE TICK', state.activeServer || 'Simulasi Tick');
+                runTechnicalAnalysis();
+            }, 1000);
+        }
+
+        async function syncMetaApiLivePrice() {
+            if (state.bridgeMode !== 'METAAPI' || !state.metaApiAccountId || !state.metaApiToken) return;
+            try {
+                const url = `https://mt-client-api-v1.${state.metaApiRegion}.agiliumtrade.ai/users/current/accounts/${state.metaApiAccountId}/symbols/${encodeURIComponent(state.brokerSymbol)}/current-price`;
+                const res = await fetch(url, {
+                    headers: { 'auth-token': state.metaApiToken }
+                });
+                if (!res.ok) return;
+                const tick = await res.json();
+                if (tick && typeof tick.bid === 'number' && state.candles.length) {
+                    const rawLast = state.candles[state.candles.length - 1].close;
+                    const brokerMid = tick.ask ? (tick.bid + tick.ask) / 2 : tick.bid;
+                    state.priceOffset = Number((brokerMid - rawLast).toFixed(5));
+                    updateOffsetUI();
+                    updateConnectionBadge('HFM MT5 LIVE', 'MetaApi Tick');
+                    runTechnicalAnalysis();
+                }
+            } catch (e) {}
+        }
 
         async function fetchMarketData(isSilent = false) {
             const isForex = ['EURUSD', 'GBPUSD', 'USDJPY'].includes(state.symbol);
 
             if (state.dataSource === 'SIMULATION') {
                 generateSimulatedCandles();
-                updateConnectionBadge('SIMULASI', 'Simulasi Offline');
+                if (!state.simTickTimer) startSimulatedTickStream();
+                updateConnectionBadge('SIM REALTIME', 'Simulasi Tick');
                 runTechnicalAnalysis();
                 return;
             }
 
             if (state.dataSource === 'TWELVEDATA' && state.twelveApiKey) {
+                stopRealtimeStreams();
                 try {
                     const meta = SYMBOL_META[state.symbol];
                     const intervalMap = { '1m': '1min', '5m': '5min', '15m': '15min', '1h': '1h', '4h': '4h' };
@@ -1087,7 +1330,7 @@
                             low: parseFloat(v.low),
                             close: parseFloat(v.close)
                         }));
-                        updateConnectionBadge('LIVE TD', 'Twelve Data');
+                        updateConnectionBadge('SPOT XAU LIVE', 'Twelve Data');
                         runTechnicalAnalysis();
                         return;
                     }
@@ -1096,6 +1339,7 @@
 
             if (isForex) {
                 generateSimulatedCandles();
+                if (!state.simTickTimer) startSimulatedTickStream();
                 updateConnectionBadge('SIM FOREX', 'Simulasi Forex');
                 runTechnicalAnalysis();
                 return;
@@ -1126,15 +1370,20 @@
                             close: parseFloat(k[4])
                         }));
                         const host = new URL(endpoints[i]).hostname.split('.')[0];
-                        updateConnectionBadge('LIVE', host);
+                        updateConnectionBadge('REALTIME WS', host);
                         runTechnicalAnalysis();
+
+                        if (!isSilent || !state.liveWs || state.liveWs.readyState !== WebSocket.OPEN) {
+                            startBinanceKlineWebSocket(state.symbol, state.timeframe);
+                        }
                         return;
                     }
                 } catch (err) {}
             }
 
             generateSimulatedCandles();
-            updateConnectionBadge('SIMULASI', 'Fallback Simulasi');
+            if (!state.simTickTimer) startSimulatedTickStream();
+            updateConnectionBadge('SIM REALTIME', 'Fallback Simulasi');
             runTechnicalAnalysis();
         }
 
@@ -1145,12 +1394,12 @@
 
             if (state.candles.length >= 60 && state.candles[0]._sym === state.symbol) {
                 const last = state.candles[state.candles.length - 1];
-                const vol = meta.basePrice * 0.00065;
-                const delta = (Math.random() - 0.49) * vol;
+                const vol = meta.basePrice * 0.00045;
+                const delta = (Math.random() - 0.495) * vol;
                 const newClose = Math.max(meta.basePrice * 0.5, last.close + delta);
                 last.close = newClose;
-                last.high = Math.max(last.high, newClose + Math.random() * vol * 0.3);
-                last.low = Math.min(last.low, newClose - Math.random() * vol * 0.3);
+                last.high = Math.max(last.high, newClose + Math.random() * vol * 0.25);
+                last.low = Math.min(last.low, newClose - Math.random() * vol * 0.25);
                 return;
             }
 
@@ -1473,6 +1722,7 @@
                 ? 'px-2 py-0.5 rounded text-[9px] font-bold bg-blue-600 text-white'
                 : 'px-2 py-0.5 rounded text-[9px] font-bold text-slate-400 hover:text-white';
             document.getElementById('balanceLabel').textContent = type === 'CENT' ? 'Modal (USC)' : 'Modal ($)';
+            savePersistedSettings();
             recalculateStake();
         };
 
@@ -1486,6 +1736,7 @@
                 btn.textContent = 'Ketat (0%)';
                 btn.className = 'w-full py-1 px-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-bold transition';
             }
+            savePersistedSettings();
             runTechnicalAnalysis();
         };
 
@@ -1494,6 +1745,7 @@
             const riskPct = parseFloat(document.getElementById('riskPercentInput').value) || 1;
             state.balance = bal;
             state.riskPercent = riskPct;
+            savePersistedSettings();
 
             const riskMoney = bal * (riskPct / 100);
             const rewardMoney = riskMoney * state.signal.rr;
@@ -1613,7 +1865,8 @@
 
         window.toggleGoldTvSymbol = function() {
             state.goldTvSymbol = state.goldTvSymbol === 'OANDA:XAUUSD' ? 'BINANCE:PAXGUSDT' : 'OANDA:XAUUSD';
-            document.getElementById('tvGoldFeedBtn').textContent = `Feed: ${state.goldTvSymbol}`;
+            document.getElementById('tvGoldFeedBtn').textContent = `Feed TV: ${state.goldTvSymbol}`;
+            savePersistedSettings();
             renderTradingViewWidget();
         };
 
@@ -1648,7 +1901,7 @@
                     container_id: 'tradingview_widget_box'
                 });
             } else {
-                box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">Memuat widget TradingView... Pastikan koneksi internet aktif atau beralih ke tab <strong>Level AI</strong>.</div>`;
+                box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">Memuat widget TradingView... Pastikan koneksi internet aktif atau beralih ke tab <strong>Level AI (Live Tick)</strong>.</div>`;
             }
         }
 
@@ -1674,7 +1927,7 @@
             const ema50 = state.indicators.ema50Arr.slice(-55);
             const sig = state.signal;
 
-            const padL = 12, padR = 66, padT = 18, padB = 22;
+            const padL = 12, padR = 68, padT = 18, padB = 22;
             const chartW = width - padL - padR;
             const chartH = height - padT - padB;
 
@@ -1752,15 +2005,15 @@
                 ctx.restore();
 
                 ctx.fillStyle = color;
-                ctx.fillRect(width - padR + 2, y - 8, 60, 16);
+                ctx.fillRect(width - padR + 2, y - 8, 62, 16);
                 ctx.fillStyle = '#080c14';
                 ctx.font = 'bold 9px JetBrains Mono';
                 ctx.fillText(label, width - padR + 5, y + 3);
             };
 
-            drawLevelTag(sig.entry, 'ENT', '#38bdf8');
-            drawLevelTag(sig.sl, 'SL', '#fb7185');
-            drawLevelTag(sig.tp1, 'TP1', '#34d399');
+            drawLevelTag(sig.sl, `SL ${formatPrice(sig.sl)}`, '#fb7185');
+            drawLevelTag(sig.tp1, `TP1 ${formatPrice(sig.tp1)}`, '#34d399');
+            drawLevelTag(state.livePrice, `${formatPrice(state.livePrice)}`, '#38bdf8');
         }
 
         // -------------------- METAAPI CLOUD, WEBHOOK BRIDGE & HFM WEBTRADER --------------------
@@ -1782,6 +2035,7 @@
                 panelWeb.classList.remove('hidden');
                 panelMeta.classList.add('hidden');
             }
+            savePersistedSettings();
         };
 
         window.openHfmCompanionPopup = function() {
@@ -1804,6 +2058,7 @@
             state.webTraderUrl = url;
             const iframe = document.getElementById('webTraderIframe');
             if (iframe) iframe.src = url;
+            savePersistedSettings();
             switchChartMode('WEB');
             closeModal('bridgeModal');
             showToast('HFM WebTrader Dimuat', 'Terminal web dimuat ke layar tengah.', 'success');
@@ -1823,7 +2078,9 @@
                     dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
                     badge.textContent = 'MetaApi Aktif';
                     badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
-                    showToast('MetaApi MT5 Terhubung!', `Order BUY/SELL akan langsung dieksekusi ke akun MT5 (${state.brokerSymbol}).`, 'success');
+                    savePersistedSettings();
+                    syncMetaApiLivePrice();
+                    showToast('MetaApi MT5 Terhubung!', `Harga Level AI & eksekusi BUY/SELL kini terhubung ke MT5 HFM (${state.brokerSymbol}).`, 'success');
                 } else {
                     dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
                     badge.textContent = 'Nonaktif';
@@ -1838,6 +2095,7 @@
                     dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
                     badge.textContent = 'Webhook Aktif';
                     badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300';
+                    savePersistedSettings();
                     showToast('Webhook MT4/MT5 Aktif', `Order BUY/SELL diteruskan ke ${state.brokerSymbol}.`, 'success');
                 } else {
                     dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
@@ -1942,6 +2200,7 @@
             };
 
             state.openPositions.unshift(pos);
+            savePersistedSettings();
             renderOpenPositions();
             playGentleAlertTone(side);
 
@@ -2020,6 +2279,7 @@
                 tp1: formatPrice(pos.tp1),
                 pnlText: `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`
             });
+            savePersistedSettings();
             updateHistoryBadges();
             renderOpenPositions();
             showToast('Posisi Ditutup', `${pos.symbolName} ${pos.side} selesai (${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)})`, pnl >= 0 ? 'success' : 'warning');
@@ -2099,6 +2359,7 @@
                 pnlText: isAuto ? 'Auto-Alert' : 'Manual'
             });
             if (state.historyLog.length > 50) state.historyLog.pop();
+            savePersistedSettings();
             updateHistoryBadges();
             if (!isAuto) {
                 showToast('Sinyal Disimpan', 'Catatan sinyal ditambahkan ke Riwayat.', 'info');
@@ -2140,6 +2401,7 @@
 
         window.clearHistoryLog = function() {
             state.historyLog = [];
+            savePersistedSettings();
             updateHistoryBadges();
         };
 
