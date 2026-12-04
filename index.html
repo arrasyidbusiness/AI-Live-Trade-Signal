@@ -362,6 +362,9 @@
                         </div>
 
                         <div class="flex items-center gap-1.5">
+                            <button type="button" id="btnToggleExpandChart" onclick="window.toggleExpandChartWorkspace()" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-[10px] font-extrabold text-emerald-300 transition" title="Perluas layar grafik & WebTrader penuh atas-bawah">
+                                ⛶ Perluas Layar
+                            </button>
                             <button type="button" id="btnToggleGoldFeed" onclick="window.toggleGoldTvFeed()" class="px-2 py-1 rounded-lg bg-cardalt hover:bg-slate-700 border border-slate-700 text-[10px] font-mono font-bold text-amber-300 transition">
                                 Feed: OANDA:XAUUSD
                             </button>
@@ -372,7 +375,7 @@
                     </div>
 
                     <!-- Chart Viewport Container -->
-                    <div class="flex-1 w-full bg-appbg rounded-lg border border-slate-800 overflow-hidden relative min-h-[210px]">
+                    <div class="flex-1 w-full bg-appbg rounded-lg border border-slate-800 overflow-hidden relative min-h-[380px] lg:min-h-0">
                         <!-- Mode A: Official TradingView Interactive Chart Widget -->
                         <div id="tvWidgetContainer" class="w-full h-full">
                             <div id="tradingview_advanced_chart" class="w-full h-full"></div>
@@ -392,19 +395,19 @@
                         <div id="webTraderContainer" class="hidden w-full h-full flex flex-col bg-[#0b101b]">
                             <div class="px-2.5 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 text-[10px]">
                                 <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="font-bold text-cyan-300 shrink-0">Broker Web:</span>
+                                    <span class="font-bold text-cyan-300 shrink-0">HFM Web:</span>
                                     <span id="activeWebTraderUrlLabel" class="font-mono text-slate-400 truncate">https://webterminal.hfm.com/sv/id/mt5/live</span>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
                                     <button type="button" onclick="window.toggleBridgeModal(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">Ganti URL</button>
-                                    <button type="button" onclick="window.openBrokerPopupWindow()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold" title="Buka jendela pendamping agar tombol Terima Semua Cookie tersimpan permanen">Popup Bebas Cookie ⧉</button>
-                                    <a id="btnPopoutWebTrader" href="https://webterminal.hfm.com/sv/id/mt5/live" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold">Tab Baru ↗</a>
+                                    <button type="button" onclick="window.openBrokerPopupWindow()" class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold" title="Buka jendela pendamping sejajar agar klik Terima Semua Cookie langsung tersimpan">Jendela Pendamping ⧉</button>
                                 </div>
                             </div>
-                            <div class="px-2.5 py-1 bg-amber-950/60 border-b border-amber-500/30 flex items-center justify-between gap-2 text-[10px] text-amber-200 shrink-0">
-                                <span class="truncate">Jika pemberitahuan <strong>Cookie</strong> di bawah tidak bisa ditutup karena blokir iframe browser, klik tombol <strong>Popup Bebas Cookie ⧉</strong> di kanan atas.</span>
+                            <div id="cookieHelperNoticeBar" class="px-2.5 py-1 bg-amber-950/70 border-b border-amber-500/30 flex items-center justify-between gap-2 text-[10px] text-amber-200 shrink-0">
+                                <span class="truncate">Browser memblokir simpan cookie di dalam frame. Klik <strong>Jendela Pendamping ⧉</strong> untuk membuka HFM berdampingan &amp; menyimpan persetujuan cookie.</span>
+                                <button type="button" onclick="document.getElementById('cookieHelperNoticeBar').classList.add('hidden')" class="text-amber-300 hover:text-white font-bold px-1">✕</button>
                             </div>
-                            <iframe id="brokerWebTraderIframe" src="about:blank" class="w-full flex-1 border-0 bg-white" allow="clipboard-read; clipboard-write"></iframe>
+                            <iframe id="brokerWebTraderIframe" src="about:blank" class="w-full flex-1 border-0 bg-white" allow="clipboard-read; clipboard-write; storage-access"></iframe>
                         </div>
                     </div>
 
@@ -794,6 +797,7 @@
                 accountType: safeGetItem("ai_scalp_acctype", "STANDARD"),
                 soundEnabled: safeGetItem("ai_scalp_sound", "true") === "true",
                 chartMode: "TV", // TV | AI | WEB
+                isChartExpanded: false,
                 goldTvFeed: safeGetItem("ai_scalp_gold_feed", "OANDA:XAUUSD"),
                 candles: [],
                 analysis: null,
@@ -1902,10 +1906,6 @@
                 const aiDiv = document.getElementById("aiCanvasContainer");
                 const webDiv = document.getElementById("webTraderContainer");
 
-                const colLeft = document.getElementById("mobileColLeft");
-                const colCenter = document.getElementById("mobileColCenter");
-                const colRight = document.getElementById("mobileColRight");
-
                 const btnTV = document.getElementById("btnChartModeTV");
                 const btnAI = document.getElementById("btnChartModeAI");
                 const btnWeb = document.getElementById("btnChartModeWeb");
@@ -1920,18 +1920,7 @@
                 btnAI.className = idleCls;
                 btnWeb.className = idleCls;
 
-                // Restore standard 3-5-4 column width or widen center to 7 columns when Web Trader is open
-                if (colLeft && colCenter && colRight) {
-                    if (mode === "WEB") {
-                        colLeft.className = "lg:col-span-2 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pr-0.5 transition-all";
-                        colCenter.className = "lg:col-span-7 flex flex-col gap-2.5 lg:min-h-0 transition-all";
-                        colRight.className = "lg:col-span-3 flex flex-col gap-2.5 lg:min-h-0 transition-all";
-                    } else {
-                        colLeft.className = "lg:col-span-3 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pr-0.5 transition-all";
-                        colCenter.className = "lg:col-span-5 flex flex-col gap-2.5 lg:min-h-0 transition-all";
-                        colRight.className = "lg:col-span-4 flex flex-col gap-2.5 lg:min-h-0 transition-all";
-                    }
-                }
+                applyWorkspaceLayoutProportions();
 
                 if (mode === "TV") {
                     tvDiv.classList.remove("hidden");
@@ -1948,6 +1937,51 @@
                     if (iframe && iframe.src === "about:blank") {
                         iframe.src = state.webTraderUrl;
                     }
+                }
+            };
+
+            function applyWorkspaceLayoutProportions() {
+                const colLeft = document.getElementById("mobileColLeft");
+                const colCenter = document.getElementById("mobileColCenter");
+                const colRight = document.getElementById("mobileColRight");
+                const verdictCard = document.getElementById("scalpVerdictCard");
+                const expandBtn = document.getElementById("btnToggleExpandChart");
+
+                if (!colLeft || !colCenter || !colRight) return;
+
+                if (state.isChartExpanded) {
+                    // Maximize Center Chart/WebTrader vertically & horizontally while keeping Right Execution column accessible
+                    colLeft.classList.add("hidden");
+                    if (verdictCard) verdictCard.classList.add("hidden");
+                    colCenter.className = "lg:col-span-9 flex flex-col gap-2 lg:min-h-0 transition-all";
+                    colRight.className = "lg:col-span-3 flex flex-col gap-2 lg:min-h-0 transition-all";
+                    if (expandBtn) expandBtn.textContent = "🗗 Ukuran Normal";
+                } else {
+                    colLeft.classList.remove("hidden");
+                    if (verdictCard) verdictCard.classList.remove("hidden");
+                    if (expandBtn) expandBtn.textContent = "⛶ Perluas Layar";
+
+                    if (state.chartMode === "WEB") {
+                        colLeft.className = "lg:col-span-2 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pr-0.5 transition-all";
+                        colCenter.className = "lg:col-span-7 flex flex-col gap-2.5 lg:min-h-0 transition-all";
+                        colRight.className = "lg:col-span-3 flex flex-col gap-2.5 lg:min-h-0 transition-all";
+                    } else {
+                        colLeft.className = "lg:col-span-2 flex flex-col gap-2.5 lg:min-h-0 lg:overflow-y-auto pr-0.5 transition-all";
+                        colCenter.className = "lg:col-span-7 flex flex-col gap-2.5 lg:min-h-0 transition-all";
+                        colRight.className = "lg:col-span-3 flex flex-col gap-2.5 lg:min-h-0 transition-all";
+                    }
+                }
+
+                if (state.chartMode === "AI") {
+                    setTimeout(drawAiOverlayCanvas, 60);
+                }
+            }
+
+            window.toggleExpandChartWorkspace = function () {
+                state.isChartExpanded = !state.isChartExpanded;
+                applyWorkspaceLayoutProportions();
+                if (state.chartMode === "TV") {
+                    initTradingViewWidget();
                 }
             };
 
@@ -2071,19 +2105,21 @@
             window.openBrokerPopupWindow = function () {
                 const inp = document.getElementById("webTraderUrlInput");
                 const url = (inp && inp.value.trim()) ? inp.value.trim() : (state.webTraderUrl || "https://webterminal.hfm.com/sv/id/mt5/live");
-                const w = Math.min(1100, Math.floor(window.screen.availWidth * 0.62));
-                const h = Math.floor(window.screen.availHeight * 0.92);
-                const left = Math.max(0, window.screen.availWidth - w);
+                const screenW = window.screen.availWidth || 1366;
+                const screenH = window.screen.availHeight || 768;
+                const w = Math.max(760, Math.floor(screenW * 0.58));
+                const h = Math.max(600, screenH - 40);
+                const left = Math.max(0, screenW - w);
                 const popup = window.open(
                     url,
-                    "HFM_WebTerminal",
-                    `width=${w},height=${h},left=${left},top=20,resizable=yes,scrollbars=yes,status=yes`
+                    "HFM_WebTerminal_Companion",
+                    `popup=yes,width=${w},height=${h},left=${left},top=20,menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes`
                 );
                 if (!popup) {
-                    showToast("Popup diblokir browser. Gunakan tombol Tab Baru ↗.");
+                    showToast("Popup diblokir browser. Izinkan pop-up di pojok kanan address bar.");
                 } else {
                     popup.focus();
-                    showToast("Membuka HFM WebTerminal dalam jendela pendamping bebas cookie.");
+                    showToast("Jendela pendamping HFM dibuka di sisi kanan layar.");
                 }
             };
 
@@ -2232,6 +2268,7 @@
                 renderHistoryModal();
 
                 // Initialize data source, pair pills, timeframe & TradingView chart
+                applyWorkspaceLayoutProportions();
                 window.selectDataSource(state.dataSource);
                 window.selectTimeframe(state.timeframe);
                 startAutoLoop();
